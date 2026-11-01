@@ -19,4 +19,4 @@ Copy the `.agents/skills/` directory into the root of a workspace for Codex-styl
 These are advisory workflows only. They do not execute code, contact people, make purchases, change files, publish, deploy, or alter connected projects. The CEO retains final decision authority.
 
 ## Version
-v1.0 — starter kit, not yet installed into any repository or connected tool.
+v1.0 — starter kit committed to this private hub; not yet installed into a Claude Code or Codex workspace, or connected to any other project or tool.
