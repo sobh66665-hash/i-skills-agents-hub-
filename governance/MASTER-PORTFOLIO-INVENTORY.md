@@ -1,0 +1,68 @@
+# Master Portfolio Inventory — v1.0
+
+**Purpose:** Maintain one source of truth for every independent project. A project must not disappear from prioritization merely because it is outside the current execution focus.
+
+**Portfolio rule:** Inventory all projects; actively execute no more than two at a time. Read-only review and evidence gathering may continue for the others.
+
+## Portfolio register
+
+| Project | Independent business/product | Known scope | Last known evidence / status | Current gate | Immediate review focus |
+|---|---|---|---|---|---|
+| Loqta Food (لقطة للأكل) | Surplus-food marketplace | Restaurants, cafés, dessert shops, homemade-food sellers and food trucks; initial focus East Cairo, Fifth Settlement, Rehab and Madinaty | Private restaurant-growth-agent repository exists. Its README defines source-backed research and founder approval gates; it explicitly says no continuously running agent or sending integration exists by documentation alone. Lovable app last observed unpublished; latest recorded project edit 27 Oct 2026. | G0/G1 evidence refresh | App/backend status, restaurant lead dataset, supply validation, seller/customer journeys, unit economics |
+| Khidma (خدمة) | Professional-services marketplace | Requesters and service providers; separate project seller/buyer roles and system admin | Lovable project exists. Supabase provisioning was previously enabled; a secure-auth/schema/RLS task timed out and must not be treated as completed. Earlier front-end checks passed, but demo state reset on reload and auth/database/payment/messaging were not proven end-to-end. | G0/G3 verification | Verify current schema, auth, RLS, five role journeys, data persistence, payments and operational controls |
+| CFO Insight | Fractional CFO / financial advisory SaaS and website | Accounting offices and SMEs in Egypt and Gulf markets | Lovable audit workspace exists. AUDIT-MILESTONE-1.md explicitly describes a front-end prototype with synthetic data and memory-only state; no authentication, database, secure storage, access control, audit trail, integrations or deployment. Its reported 15 tests and browser workflow relate to the prototype only. | G2 prototype; G3 not ready | Test one real-safe end-to-end workflow with synthetic files; map backend/security requirements; validate target buyer and pricing |
+| San3a (صنعة) | Service-booking marketplace | Connect customers with service providers; known workflows include approvals, chat, notifications, technician tracking, dues and withdrawal requests | Prior project review reported Supabase/RLS and payment gateway work (Paymob/PayTabs) awaiting merchant account and owner credentials. Test payment is not real payment. No independent GitHub repository was verified in the prior review. A .env/ignore-rule security concern was noted and needs re-verification. | G0/G3 verification | Identify canonical Lovable project and repository; inspect secrets handling, RLS, payment state machine, payouts and provider/customer journeys |
+| Loqta Fashion (لقطة موضة) | Ready-to-wear fashion marketplace | Marketplace connecting clothing stores and shoppers; target Cairo, Alexandria and Lower Egypt governorates | Prior review identified a Lovable fashion marketplace project and a separate loqta-fashion-lead-agent repository. The lead-agent documentation reportedly included a README, data template, Excel generator and a scheduled GitHub Actions workflow definition; actual live collection and email delivery were not enabled/verified. A related fashion AI-design project was also mentioned in earlier work and must not be silently conflated with this marketplace. | G0/G1 evidence refresh | Confirm exact canonical app/project, current marketplace features, seller/catalog/order journeys, lead-agent workflow and distinguish any AI design product |
+
+## Important identity and separation rules
+- Loqta Food and Loqta Fashion are two separate businesses/products.
+- San3a is an independent service marketplace; do not merge it into Khidma without an explicit owner decision.
+- CFO Insight remains a separate B2B financial product.
+- The earlier “Loqta Modah New3 Design” / AI fashion-design work may be a separate product from the ready-to-wear marketplace. Keep it as an unresolved identity item until its canonical app and purpose are verified; do not merge or discard it.
+
+## Evidence labels
+- **VERIFIED:** directly checked in the current project/repository during this review.
+- **HISTORICAL:** recorded in previous reviews; must be refreshed before operational decisions.
+- **UNKNOWN:** not verified; do not infer a green status.
+
+The statuses above are deliberately conservative. They are not launch approvals and do not imply current production readiness.
+
+## Portfolio focus proposal
+1. **Primary execution:** Loqta Food — market/supply evidence and operational readiness.
+2. **Secondary execution:** Khidma — security, roles and data persistence verification.
+3. **Read-only audits:** CFO Insight, San3a, Loqta Fashion.
+4. Re-rank after current evidence and cost-to-complete are collected. A strong readiness case may replace a lower-priority active project, subject to CEO approval.
+
+## Required fields for the next refresh
+Canonical app URL/project ID; repository and branch; latest commit/edit timestamp; publish/deploy state; stack; backend/database/auth; RLS/roles; test evidence; known defects; owner; recurring and one-time costs; customer evidence; current lifecycle gate; next measurable deliverable.
+
+
+## Current technical verification — 2026-11-07
+
+This dated snapshot supersedes older "unknown canonical app" statements where the app has now been located. It does not replace the evidence labels or authorize launch.
+
+### San3a (صنعة) — VERIFIED app identity and backend footprint
+- Canonical Lovable project: `San3a`, project ID `dda8acb5-d5e1-46aa-b670-a2d7888fab49`, workspace `300-16`.
+- Editor: https://lovable.dev/projects/dda8acb5-d5e1-46aa-b670-a2d7888fab49
+- Preview: https://id-preview--dda8acb5-d5e1-46aa-b670-a2d7888fab49.lovable.app
+- Last edit: 2026-10-05 17:05 UTC. Project scaffold ready; not published.
+- Supabase database is enabled. Read-only inspection found 50 public tables and RLS enabled on all 50. This is a positive configuration signal, not proof that every policy is correct or that role isolation has passed adversarial testing.
+- The roadmap records completed implementation/testing for approvals, chat, subscriptions, payouts/withdrawals, technician tracking and payment data structures. It explicitly leaves real Paymob/PayTabs gateway integration pending merchant credentials. Therefore payment infrastructure is present, but real payment processing is not verified.
+- Security follow-up: the project file tree contains a `.env` file, while the inspected `.gitignore` does not include an explicit `.env` ignore rule. The contents were intentionally not opened. This is a **high-priority exposure check**, not evidence that a secret was leaked. Confirm whether the file is tracked and whether it contains secrets; rotate any exposed credentials if confirmed.
+- Canonical GitHub repository was not established in this pass.
+
+### Loqta Fashion / Loqta Modah (لقطة موضة) — VERIFIED app identity and backend footprint
+- Canonical Lovable project located: `Loqta Modah Style`, project ID `57ceb3dc-b63e-4c09-99b5-edfd2a425930`, workspace `300-16`.
+- Editor: https://lovable.dev/projects/57ceb3dc-b63e-4c09-99b5-edfd2a425930
+- Preview: https://id-preview--57ceb3dc-b63e-4c09-99b5-edfd2a425930.lovable.app
+- Last edit: 2026-10-05 06:11 UTC. Project scaffold ready; not published.
+- Supabase database is enabled. Read-only inspection found 40 public tables and RLS enabled on all 40. The database includes seller, product, cart, order, courier, ambassador, payout, review and subscription structures. This is not proof of end-to-end checkout, fulfillment, payouts or role security.
+- The roadmap records completed QA work for reviews, admin, notifications, seller withdrawals, chat and finance dashboard. It still lists the app's mobile push notifications on real devices as unverified and an intended database alignment with the Loqta brand as pending.
+- The inspected `drizzle/schema.ts` file is intentionally blank while 25 Drizzle migration files and snapshots exist. The app also has Supabase migrations. Confirm which migration system is authoritative and prevent schema drift before further feature work.
+- Security follow-up: the project file tree contains a `.env` file, while the inspected `.gitignore` does not include an explicit `.env` ignore rule. The contents were intentionally not opened. Treat as a **high-priority exposure check**, not evidence of a leak.
+- Canonical GitHub repository was not established in this pass. The separate fashion AI-design concept remains a separate unresolved identity until its own app/repository is verified.
+
+### Cross-project interpretation
+- Both projects have real database footprints and broad RLS coverage; neither is published. Database presence and RLS flags alone do not equal production readiness.
+- Immediate security priority: verify whether either `.env` file is committed or contains credentials, without copying secrets into reports or chat.
+- Next technical gate: review sensitive server functions and test role-based access with non-production test accounts; then validate checkout/payment and payout state transitions. No production writes or live payment calls were performed during this review.
