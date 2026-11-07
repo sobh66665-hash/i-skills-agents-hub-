@@ -66,3 +66,33 @@ This dated snapshot supersedes older "unknown canonical app" statements where th
 - Both projects have real database footprints and broad RLS coverage; neither is published. Database presence and RLS flags alone do not equal production readiness.
 - Immediate security priority: verify whether either `.env` file is committed or contains credentials, without copying secrets into reports or chat.
 - Next technical gate: review sensitive server functions and test role-based access with non-production test accounts; then validate checkout/payment and payout state transitions. No production writes or live payment calls were performed during this review.
+
+
+## Deeper security review — 2026-11-07 (read-only)
+
+Scope: source inspection, database metadata/policies and function definitions for San3a and Loqta Modah Style. No secrets were opened, no user records were queried, no writes or live payment actions were performed. This is a code/configuration review, not a penetration test.
+
+### San3a — security observations
+- Authentication plumbing is present: global function middleware attaches the Supabase bearer token; server middleware validates JWT claims before returning a user ID. This is a positive implementation signal, not a proof of all routes being protected.
+- The inspected withdrawal admin RPCs `admin_list_withdrawals`, `admin_withdrawal_audit`, `decide_withdrawal` and `grant_withdrawal_exception` are SECURITY DEFINER but include explicit role checks in their function bodies. The inspected `request_withdrawal` checks an authenticated user, ownership of the ledger, positive/minimum/available amount, open requests and cooldown.
+- The selected RLS policies restrict profile and role reads to the owner, payout ledger and withdrawal request reads to the beneficiary or finance/admin roles, and audit visibility to the beneficiary or staff. The reviewed sample is not the complete policy set.
+- **High-priority configuration risk:** `.env` appears in the Lovable project file listing; the inspected `.gitignore` does not ignore `.env` or `.env.*`. File listing does not prove the file is committed to a remote repository or contains secrets. Verify tracking and contents in the secure project environment; do not paste secrets into chat. If credentials were committed, rotate them.
+- **Unverified:** role separation across every route/RPC, service-role call paths, and real payment gateway processing. The server client uses a service-role key and bypasses RLS; it must remain confined to trusted server handlers.
+
+### Loqta Modah Style — security observations
+- Authentication middleware and global bearer-token attachment are present. Selected RLS policies constrain buyer orders/order items to the buyer, seller access to seller-owned items, and admin management of roles, orders, products and commissions.
+- The inspected `decide_withdrawal` function checks authenticated identity and finance/manager role before changing payout status. The inspected `request_withdrawal` checks login, beneficiary role, positive amount, available ledger balance, duplicate open request and cooldown.
+- **High-priority database privilege finding:** `sync_payout_ledger(payee_type, payee_id)` is SECURITY DEFINER and its database ACL includes PUBLIC/anon execution. Its body recalculates and upserts a payout ledger for the supplied payee ID, without checking that the caller owns that payee ID or is staff. The arithmetic preserves locked and paid totals, but an unauthenticated caller may still trigger recalculation for arbitrary payees. Recommended fix: revoke execute from PUBLIC/anon and grant only to trusted server/service roles or a narrowly scoped authenticated wrapper; then test the intended caller paths. Do not apply the privilege change until reviewed and approved.
+- **Additional privilege hygiene:** the inspected SECURITY DEFINER `decide_withdrawal` function also has PUBLIC/anon execute grants, although its body checks auth and staff role before allowing changes. Remove unnecessary public/anon grants as defense-in-depth after confirming intended callers.
+- **High-priority configuration risk:** `.env` appears in the Lovable project file listing; the inspected `.gitignore` does not ignore `.env` or `.env.*`. This is not proof of a committed secret. Verify securely and rotate credentials if exposure is confirmed.
+- **Schema governance:** 25 Drizzle migrations/snapshots coexist with Supabase migrations while `drizzle/schema.ts` is blank. Identify the authoritative migration workflow before making schema changes; do not run both paths speculatively.
+- **Unverified:** complete RLS coverage correctness, live-device notifications, payment/checkout state transitions, payout settlement reconciliation and role-isolation testing.
+
+### Security priorities before pilot
+1. San3a and Loqta Modah: verify whether `.env` is tracked and contains secrets; rotate only if exposure is confirmed.
+2. Loqta Modah: remove unnecessary PUBLIC/anon execution from `sync_payout_ledger` and `decide_withdrawal` after validating service and authenticated call paths.
+3. Both apps: perform controlled role-isolation tests using dedicated non-production accounts and synthetic data; include buyer, seller/provider, finance and admin roles.
+4. Reconcile payment provider callbacks, order/payment status transitions, ledger entries and payout settlement using test credentials only.
+5. Keep both apps unpublished until these checks pass and an owner explicitly approves pilot readiness.
+
+**Audit conclusion:** Both apps have substantial implementation and database structures, but neither is cleared for pilot. Loqta Modah has a specific database privilege issue requiring remediation; both projects have unresolved `.env` handling. These are prioritized findings, not claims of confirmed credential compromise or successful exploitation.
