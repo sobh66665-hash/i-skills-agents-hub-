@@ -10,6 +10,9 @@ This branch contains a draft, non-production operating system for the user's pro
 5. [Marketing & UX Playbook](MARKETING-AND-UX-PLAYBOOK.md) — experiment design, light-first design system, role journeys.
 6. [30-Day Roadmap](ROADMAP-30-DAY.md) — initial evidence-led execution sequence.
 
+## Portfolio inventory
+- [Master Portfolio Inventory](MASTER-PORTFOLIO-INVENTORY.md) — Loqta Food, Khidma, CFO Insight, San3a, and Loqta Fashion; conservative evidence labels and focus proposal.
+
 ## Advisory lenses
 - [Osama Harfoush](../council/advisors/osama-harfoush.md) — simulated operating/leadership lens based on public materials.
 
