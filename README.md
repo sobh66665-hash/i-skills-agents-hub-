@@ -16,4 +16,4 @@ Copy the appropriate discovery directory into a supported agent workspace. A com
 All seven specialist agents start read-only. They may analyze only supplied or explicitly authorized material. They may not edit project files, push changes, run workflows, access secrets, contact people, publish, deploy, change permissions, or spend money. The CEO retains final decision authority.
 
 ## Version
-v1.1 — seven read-only specialist skill definitions added in branch `feat/ux-audit-advisory-agents-2026-11-11`. Pending pull-request review; not yet merged to `main` or installed into an agent runtime.
+v1.1 — seven read-only specialist skill definitions merged to `main` on 2026-11-11. Runtime installation into Codex or Claude Code remains separate.
