@@ -1,7 +1,7 @@
 # Advisory Agent Registry — 2026-11-11
 
 ## Status
-Seven specialist advisory skills have been defined in this branch. Each is stored canonically under `skills/` and mirrored for discovery under `.agents/skills/` and `.claude/skills/`.
+Seven specialist advisory skills are merged into the default branch. Each is stored canonically under `skills/` and mirrored for discovery under `.agents/skills/` and `.claude/skills/`.
 
 ## Specialist agents
 - **Customer Journey Research Agent** — journey maps, customer goals, touchpoints, evidence and friction.
