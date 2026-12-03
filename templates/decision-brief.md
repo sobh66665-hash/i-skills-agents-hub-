@@ -1,5 +1,10 @@
 # Strategic Decision Brief
 
+- **Decision ID:** D-YYYY-NNN
+- **Date:**
+- **Reversibility:** Reversible / Costly to reverse / Irreversible
+- **Review date:**
+
 ## Decision
 [What decision must be made?]
 
@@ -24,14 +29,14 @@
 2. [Option B]
 3. [Do nothing / defer]
 
-## Buffett-style review
+## Capital allocation review
 - Economics and cash generation:
 - Capital required:
 - Downside and margin of safety:
 - Competitive advantage:
 - Opportunity cost:
 
-## Bezos-style review
+## Customer & growth review
 - Customer problem:
 - Customer experience:
 - Long-term potential:
@@ -55,4 +60,5 @@ PENDING — no execution until explicit approval.
 - Budget ceiling:
 - Authorized scope:
 - KPI:
+- Stop condition:
 - Review date:

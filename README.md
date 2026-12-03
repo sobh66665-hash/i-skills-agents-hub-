@@ -1,19 +1,38 @@
-# AI Skills & Agents Hub — Strategic Advisory Council v1.1
+# AI Skills & Agents Hub — Strategic Advisory Council v1.2
 
-This private hub contains simulated advisory skills inspired by publicly documented principles and professional standards. Named people are not represented, do not speak through these agents, and have not endorsed or joined the council.
+Private hub of **simulated advisory skills** (10) for Claude Code–style workspaces. Roles are named after their lens or discipline, not after people. Standards and public publications are cited as sources, never impersonated.
 
-## Included
-- `skills/warren-buffett-advisor/SKILL.md` and `skills/jeff-bezos-advisor/SKILL.md` — capital allocation and customer/growth perspectives.
-- Seven specialist roles: Customer Journey Research, Service Design, Internal Audit & GRC, Risk & Controls, External Audit & Assurance, Audit Quality & Methodology, and Independent Internal Audit Challenger.
-- `AGENT-REGISTRY.md` — role inventory and activation boundary.
-- `council/CHARTER.md`, `council/DECISION-PROTOCOL.md`, `templates/decision-brief.md`, and `policies/SAFETY-AND-APPROVALS.md`.
-- `.agents/skills/` for Codex-style discovery and `.claude/skills/` for Claude Code discovery.
+## What is inside
+| Folder | Purpose |
+|---|---|
+| `skills/` | **Source of truth** for all skills (one `SKILL.md` each + `references/`) |
+| `.claude/skills/`, `.agents/skills/` | Generated mirrors for discovery — do not edit by hand |
+| `policies/` | `COMMON-RULES.md` (injected into every skill) and `SAFETY-AND-APPROVALS.md` |
+| `council/` | Charter, decision protocol, routing |
+| `templates/` | Decision brief |
+| `decisions/` | Decision log (`D-YYYY-NNN`) |
+| `evals/` | Test cases and rubric to measure skills with vs. without |
+| `scripts/` | `sync.py` (inject + mirror), `validate.py` |
+
+## Skills
+Advisors: `capital-allocation-advisor`, `customer-growth-advisor`.
+Specialists: `customer-journey-research-agent`, `service-design-agent`, `internal-audit-grc-agent`, `risk-controls-agent`, `external-audit-assurance-agent`, `audit-quality-methodology-agent`, `independent-internal-audit-challenger`.
+Council: `ceo-copilot` (proposed — see `decisions/D-001-council-roster.md`).
+
+## Working on the hub
+1. Edit only `skills/` and `policies/COMMON-RULES.md`.
+2. Run `python scripts/sync.py` (injects common rules, refreshes mirrors).
+3. Run `python scripts/validate.py`.
+4. Commit. CI runs `sync.py --check` and `validate.py` on every push.
 
 ## Installation
-Copy the appropriate discovery directory into a supported agent workspace. A commit in this hub does not by itself install or activate skills in ChatGPT, Lovable, Codex, or Claude Code. Runtime installation and connections to production projects require separate explicit approval.
+Copy `.claude/skills/` (Claude Code) or `.agents/skills/` (Codex-style) into a supported workspace. A commit in this hub does not install or activate anything in ChatGPT, Lovable, Codex or Claude Code. Runtime installation and any connection to production projects need separate explicit approval.
 
 ## Operating boundary
-All seven specialist agents start read-only. They may analyze only supplied or explicitly authorized material. They may not edit project files, push changes, run workflows, access secrets, contact people, publish, deploy, change permissions, or spend money. The CEO retains final decision authority.
+All skills are read-only: enforced by prose (`COMMON-RULES.md`) **and** by `allowed-tools: Read, Grep, Glob`. They analyze only supplied or authorized material. The CEO retains final decision authority.
+
+## Measuring quality
+See `evals/README.md`. Until the cases have been run, treat the skills' usefulness as **unmeasured**.
 
 ## Version
-v1.1 — seven read-only specialist skill definitions merged to `main` on 2026-11-11. Runtime installation into Codex or Claude Code remains separate.
+v1.2.0 — see `CHANGELOG.md`.

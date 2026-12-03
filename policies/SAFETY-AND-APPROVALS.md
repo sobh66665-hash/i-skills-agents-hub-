@@ -28,3 +28,7 @@ Approval for one action does not authorize other actions.
 
 ## Decision integrity
 The simulated advisors must not claim to be the named people or imply direct contact, endorsement, or current personal opinions.
+## Enforcement (added in v1.2)
+- The rules every skill must follow live in `policies/COMMON-RULES.md` and are injected into each skill by `python scripts/sync.py`.
+- Read-only is enforced twice: by prose and by `allowed-tools: Read, Grep, Glob` in each skill's frontmatter. `scripts/validate.py` fails if a skill declares a write or execute tool.
+- CI (`.github/workflows/validate.yml`) fails when mirrors or common rules drift.
