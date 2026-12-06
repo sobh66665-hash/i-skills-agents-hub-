@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>لوحة قرارات المجلس | CEO Control Room</title>
+<style>
+:root{font-family:Tahoma,Arial,sans-serif;color:#182230;background:#f4f6f8}*{box-sizing:border-box}body{margin:0}.wrap{max-width:1100px;margin:auto;padding:28px 18px}.top{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}.eyebrow{color:#667085;font-size:13px}.title{font-size:28px;margin:7px 0}.sub{color:#667085;line-height:1.7}.panel,.card{background:#fff;border:1px solid #e4e7ec;border-radius:14px;padding:18px;margin-top:18px}.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.stat{background:#f8fafc;border:1px solid #eaecf0;border-radius:10px;padding:13px}.stat b{display:block;font-size:24px;margin-top:6px}.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}input,select,textarea{font:inherit;border:1px solid #d0d5dd;border-radius:8px;padding:10px;background:white;min-width:0}input,select{flex:1}.card h3{margin:0 0 8px}.meta{display:flex;gap:8px;flex-wrap:wrap;color:#667085;font-size:12px}.tag{background:#f2f4f7;padding:5px 9px;border-radius:20px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}button{border:0;border-radius:8px;padding:10px 14px;font:inherit;cursor:pointer;background:#e9eef5;color:#182230}button.primary{background:#155eef;color:white}button.reject{background:#fee4e2;color:#b42318}button.defer{background:#fff1cc;color:#854a0e}button:disabled{opacity:.45;cursor:not-allowed}.empty{padding:30px;text-align:center;color:#667085;border:1px dashed #cbd5e1;border-radius:12px;margin-top:16px}.notice{background:#fffaeb;border:1px solid #fedf89;color:#7a2e0e;border-radius:10px;padding:12px;line-height:1.7;margin-top:18px}.small{font-size:12px;color:#667085}.hidden{display:none}.modal{position:fixed;inset:0;background:#10182888;display:none;align-items:center;justify-content:center;padding:16px}.dialog{background:white;border-radius:14px;padding:20px;max-width:460px;width:100%}.dialog label{display:block;margin:12px 0 6px}.dialog input,.dialog textarea{width:100%}.foot{margin-top:24px;color:#667085;font-size:12px}@media(max-width:700px){.stats,.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.title{font-size:23px}}@media(max-width:420px){.stats{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<main class="wrap">
+<header class="top">
+ <div><div class="eyebrow">CEO CONTROL ROOM · STRATEGIC ADVISORY COUNCIL</div><h1 class="title">لوحة اعتماد التوصيات</h1><div class="sub">صندوق قرارات واحد للوكلاء العشرة. القرار النهائي لك دائماً.</div></div>
+ <div class="meta"><span class="tag">نسخة أولية</span><span class="tag" id="today"></span></div>
+</header>
+<section class="panel">
+ <div class="stats">
+  <div class="stat"><span class="small">بانتظار القرار</span><b id="pendingCount">0</b></div>
+  <div class="stat"><span class="small">موافق عليها</span><b id="approvedCount">0</b></div>
+  <div class="stat"><span class="small">مؤجلة</span><b id="deferredCount">0</b></div>
+  <div class="stat"><span class="small">مرفوضة</span><b id="rejectedCount">0</b></div>
+ </div>
+ <div class="toolbar">
+  <input id="search" placeholder="ابحث باسم المشروع أو التوصية" aria-label="بحث">
+  <select id="filter" aria-label="تصفية الحالة"><option value="all">كل الحالات</option><option value="pending">بانتظار القرار</option><option value="approved">موافق عليها</option><option value="rejected">مرفوضة</option><option value="deferred">مؤجلة</option></select>
+ </div>
+ <div class="notice"><b>تنبيه صلاحيات:</b> هذه نسخة واجهة تجريبية. القرارات تُحفظ محلياً في هذا المتصفح فقط. زر «موافق» يسجل الاعتماد ولا يشغّل كوداً أو ينشر أو يرسل رسائل. لا يوجد حتى الآن ربط آمن بهوية المستخدم أو مستودعات GitHub أو محرك تنفيذ.</div>
+</section>
+<section id="list" class="grid" aria-live="polite"></section>
+<div class="foot">المجلس محاكاة تحليلية لمبادئ منشورة، وليس مشاركة فعلية من الأشخاص المذكورين. لا تُعامل التوصية باعتبارها موافقة.</div>
+</main>
+<div class="modal" id="deferModal" role="dialog" aria-modal="true" aria-labelledby="deferTitle">
+ <div class="dialog"><h2 id="deferTitle">تأجيل إعادة العرض</h2><label for="deferDate">تاريخ إعادة العرض</label><input type="date" id="deferDate"><label for="deferReason">ملاحظة (اختياري)</label><textarea id="deferReason" rows="3" placeholder="سبب التأجيل أو ما المطلوب قبل إعادة العرض"></textarea><div class="actions"><button class="defer" id="saveDefer">تأكيد التأجيل</button><button id="cancelDefer">إلغاء</button></div></div>
+</div>
+<script>
+(function(){
+const KEY="ceo-council-approvals-v1";
+let items=read();
+let deferId=null;
+const $=id=>document.getElementById(id);
+function read(){try{return JSON.parse(localStorage.getItem(KEY)||"[]")}catch(e){return []}}
+function save(){localStorage.setItem(KEY,JSON.stringify(items));render()}
+function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function label(s){return ({pending:"بانتظار القرار",approved:"موافقة مسجلة",rejected:"مرفوضة",deferred:"مؤجلة"})[s]||s}
+function render(){
+ const q=$("search").value.trim().toLowerCase(),f=$("filter").value;
+ $("pendingCount").textContent=items.filter(x=>x.status==="pending").length;
+ $("approvedCount").textContent=items.filter(x=>x.status==="approved").length;
+ $("deferredCount").textContent=items.filter(x=>x.status==="deferred").length;
+ $("rejectedCount").textContent=items.filter(x=>x.status==="rejected").length;
+ const rows=items.filter(x=>(f==="all"||x.status===f)&&((x.title+" "+x.project+" "+x.agent).toLowerCase().includes(q)));
+ $("list").innerHTML=rows.length?rows.map(x=>'<article class="card"><div class="meta"><span class="tag">'+esc(x.project)+'</span><span class="tag">'+esc(label(x.status))+'</span><span class="tag">'+esc(x.type||"توصية")+'</span></div><h3>'+esc(x.title)+'</h3><p>'+esc(x.summary||"لا يوجد ملخص مضاف.")+'</p><div class="small">الوكيل: '+esc(x.agent||"غير محدد")+' · تاريخ الإضافة: '+esc(x.createdAt||"غير محدد")+'</div>'+(x.status==="deferred"?'<p class="small">إعادة العرض: <b>'+esc(x.representOn||"غير محدد")+'</b></p>':"")+(x.decisionNote?'<p class="small">ملاحظة القرار: '+esc(x.decisionNote)+'</p>':"")+'<div class="actions">'+(x.status==="pending"||x.status==="deferred"?'<button class="primary" data-act="approve" data-id="'+esc(x.id)+'">موافق</button><button class="reject" data-act="reject" data-id="'+esc(x.id)+'">ارفض</button><button class="defer" data-act="defer" data-id="'+esc(x.id)+'">تأجيل</button>':"")+'</div></article>').join(""):'<div class="empty" style="grid-column:1/-1"><b>لا توجد توصيات في اللوحة حالياً</b><p>ستظهر التوصيات عند استيرادها من قناة التقارير المعتمدة. لم تتم إضافة بيانات تجريبية أو توصيات وهمية.</p></div>';
+}
+$("list").addEventListener("click",e=>{const b=e.target.closest("button[data-act]");if(!b)return;const x=items.find(i=>i.id===b.dataset.id);if(!x)return;if(b.dataset.act==="approve"){x.status="approved";x.decidedAt=new Date().toISOString();x.decisionNote="اعتماد مسجل محلياً؛ التنفيذ غير متصل.";save()}else if(b.dataset.act==="reject"){x.status="rejected";x.decidedAt=new Date().toISOString();x.decisionNote="رفض مسجل محلياً.";save()}else{deferId=x.id;$("deferDate").value="";$("deferReason").value="";$("deferModal").style.display="flex"}});
+$("saveDefer").onclick=()=>{const d=$("deferDate").value;if(!d){$("deferDate").focus();return}const x=items.find(i=>i.id===deferId);if(x){x.status="deferred";x.representOn=d;x.decisionNote=$("deferReason").value;x.decidedAt=new Date().toISOString();save()}$("deferModal").style.display="none"};
+$("cancelDefer").onclick=()=>$("deferModal").style.display="none";
+$("deferModal").addEventListener("click",e=>{if(e.target===$("deferModal"))$("deferModal").style.display="none"});
+$("search").addEventListener("input",render);$("filter").addEventListener("change",render);
+$("today").textContent=new Intl.DateTimeFormat("ar-EG",{dateStyle:"medium"}).format(new Date());
+render();
+})();
+</script>
+</body></html>

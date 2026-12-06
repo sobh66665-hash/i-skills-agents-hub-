@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/council/approval-record.schema.json",
+  "title": "CEO Council Approval Record",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "project", "agent", "type", "title", "evidence", "proposed_action", "impact", "cost", "risk", "status", "created_at", "scope_hash"],
+  "properties": {
+    "id": {"type": "string", "minLength": 8},
+    "project": {"type": "string"},
+    "agent": {"type": "string"},
+    "type": {"enum": ["automation", "deployment", "external_message", "spend", "operational", "strategic"]},
+    "title": {"type": "string"},
+    "evidence": {"type": "array", "items": {"type": "string"}},
+    "proposed_action": {"type": "string"},
+    "impact": {"type": "string"},
+    "cost": {"type": "string"},
+    "risk": {"type": "string"},
+    "buffett_view": {"type": "string"},
+    "bezos_view": {"type": "string"},
+    "ceo_copilot_recommendation": {"type": "string"},
+    "scope": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "repository": {"type": "string"},
+        "branch": {"type": "string"},
+        "files": {"type": "array", "items": {"type": "string"}},
+        "operation": {"type": "string"},
+        "budget_usd": {"type": "number", "minimum": 0}
+      }
+    },
+    "scope_hash": {"type": "string"},
+    "status": {"enum": ["pending", "approved", "rejected", "deferred", "executing", "completed", "failed", "expired"]},
+    "created_at": {"type": "string", "format": "date-time"},
+    "decision": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "decision": {"enum": ["approve", "reject", "defer"]},
+        "decided_at": {"type": "string", "format": "date-time"},
+        "re_present_on": {"type": "string", "format": "date"},
+        "note": {"type": "string"}
+      }
+    },
+    "execution": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "started_at": {"type": "string", "format": "date-time"},
+        "completed_at": {"type": "string", "format": "date-time"},
+        "result": {"type": "string"},
+        "commit_url": {"type": "string"},
+        "run_url": {"type": "string"}
+      }
+    }
+  }
+}
