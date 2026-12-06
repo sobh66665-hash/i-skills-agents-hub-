@@ -1,6 +1,8 @@
-# AI Skills & Agents Hub — Strategic Advisory Council v1.2
+# AI Skills & Agents Hub — Strategic Advisory Council v1.3
 
-Private hub of **simulated advisory skills** (10) for Claude Code–style workspaces. Roles are named after their lens or discipline, not after people. Standards and public publications are cited as sources, never impersonated.
+Repository of **11 simulated advisory skills** for supported coding-agent workspaces. Roles are named after their lens or discipline, not after people. Standards and public publications are cited as sources, never impersonated.
+
+> **Visibility notice:** GitHub currently marks this repository public. Do not store secrets, customer data, private project findings or unpublished business information here. Changing repository visibility requires a separate owner decision.
 
 ## What is inside
 | Folder | Purpose |
@@ -16,7 +18,8 @@ Private hub of **simulated advisory skills** (10) for Claude Code–style worksp
 
 ## Skills
 Advisors: `capital-allocation-advisor`, `customer-growth-advisor`.
-Specialists: `customer-journey-research-agent`, `service-design-agent`, `internal-audit-grc-agent`, `risk-controls-agent`, `external-audit-assurance-agent`, `audit-quality-methodology-agent`, `independent-internal-audit-challenger`.
+Product and experience specialists: `ux-ui-design-agent` (combined UX Designer + UI Designer lenses), `customer-journey-research-agent`, `service-design-agent`.
+Assurance specialists: `internal-audit-grc-agent`, `risk-controls-agent`, `external-audit-assurance-agent`, `audit-quality-methodology-agent`, `independent-internal-audit-challenger`.
 Council: `ceo-copilot` (proposed — see `decisions/D-001-council-roster.md`).
 
 ## Working on the hub
@@ -35,4 +38,4 @@ All skills are read-only: enforced by prose (`COMMON-RULES.md`) **and** by `allo
 See `evals/README.md`. Until the cases have been run, treat the skills' usefulness as **unmeasured**.
 
 ## Version
-v1.2.0 — see `CHANGELOG.md`.
+v1.3.0 — see `CHANGELOG.md`.
