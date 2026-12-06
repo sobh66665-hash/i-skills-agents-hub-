@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.3.0 — 2026-12-06
+### Added
+- `ux-ui-design-agent`: one unified skill with distinct UX Designer and UI Designer lenses, Arabic RTL / English LTR support, responsive review and a read-only Lovable workflow.
+- Design review output template and reusable UX/UI quality checklist.
+- Explicit role boundaries between UX/UI, customer-journey research, service design and customer growth.
+- Public-repository visibility notice to prevent private project data or secrets being added to this hub.
+### Governance
+- Recorded the owner's prior UX/UI approval and the 2026-12-06 implementation approval in D-001.
+- Runtime installation and any Lovable code changes remain separately gated.
+
 ## 1.2.0 — 2026-11-29
 ### Changed
 - `skills/` is now the single source; `.claude/skills/` and `.agents/skills/` are generated mirrors (`scripts/sync.py`, checked in CI).
@@ -16,4 +26,4 @@
 - `evals/` (cases, rubric, scoring sheet), `scripts/validate.py`, CI workflow.
 - `decisions/` log.
 ### Not done
-- UX/UI skills (owner decision), license, measurement results (evals must be run).
+- Measurement results (evals must be run).
