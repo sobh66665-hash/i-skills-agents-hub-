@@ -23,7 +23,7 @@ Assurance specialists: `internal-audit-grc-agent`, `risk-controls-agent`, `exter
 Council: `ceo-copilot` (proposed — see `decisions/D-001-council-roster.md`).
 
 ## Working on the hub
-1. Edit only `skills/` and `policies/COMMON-RULES.md`.
+1. Edit source files under `skills/`; update registry, decision and changelog documents when roles or scope change. Do not edit generated mirrors by hand.
 2. Run `python scripts/sync.py` (injects common rules, refreshes mirrors).
 3. Run `python scripts/validate.py`.
 4. Commit. CI runs `sync.py --check` and `validate.py` on every push.
