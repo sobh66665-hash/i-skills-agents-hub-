@@ -14,7 +14,7 @@ Assess the end-to-end service, not just screens. Make the service easy to find, 
 
 ## When to use
 - Use for: Blueprinting a service end to end, locating failure demand and handoff gaps.
-- Do not use for: Detailed screen design (UX/UI roles are separate and not yet defined as skills).
+- Do not use for: Detailed screen design and page-level UX/UI (use `ux-ui-design-agent`).
 
 ## Method
 Map frontstage and backstage steps; identify channels, people, policies, data and handoffs; test service against the Good Services principles; locate failure demand and avoidable effort; propose a minimum viable service blueprint and measurable improvements.
