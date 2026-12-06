@@ -1,0 +1,48 @@
+name: weekly-health-check   # WO-001 - runs only while the work order is active
+on:
+  schedule:
+    - cron: "0 5 * * 0"     # Sundays 05:00 UTC
+  workflow_dispatch: {}      # owner can also run it by hand
+
+permissions:
+  contents: write            # push the task branch only
+  pull-requests: write       # open a DRAFT pull request only
+
+concurrency:
+  group: weekly-health-check
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run checks (job stays green or red; report is always written)
+        id: checks
+        run: python scripts/weekly_health_check.py
+        continue-on-error: true
+
+      - name: Publish report as a draft PR on a task branch (never merges)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -e
+          BR="auto/health-$(date -u +%F)"
+          git config user.name "pies-health-bot"
+          git config user.email "pies-health-bot@users.noreply.github.com"
+          git checkout -b "$BR"
+          git add reports/
+          git commit -m "WO-001: weekly health report $(date -u +%F)" || { echo "nothing to commit"; exit 0; }
+          git push origin "$BR"
+          gh pr create --draft --base main --head "$BR" \
+            --title "WO-001 health report $(date -u +%F) (${{ steps.checks.outcome }})" \
+            --body "Automated read-only report under work order WO-001. Not merged automatically."
+
+      - name: Fail the run if any check failed (this is what notifies the owner)
+        if: steps.checks.outcome == 'failure'
+        run: exit 1
