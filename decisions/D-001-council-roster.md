@@ -1,33 +1,35 @@
 # Strategic Decision Brief
 
 - **Decision ID:** D-001
-- **Date:** 2026-11-29 (proposal drafted)
+- **Date:** 2026-11-29 (proposal drafted; owner decision recorded 2026-12-06)
 - **Reversibility:** Reversible
-- **Review date:** [OWNER TO SET]
+- **Review date:** 2027-02-01
 
 ## Decision
-What is the council roster: 9 skills as before, 10 with CEO Copilot, and what to do with UX Designer and UI Designer?
+Align the council roster with the actual skill files while preserving the previously approved UX Designer and UI Designer responsibilities.
 
 ## Desired outcome
-One roster that matches the files in `skills/`, so the protocol never depends on a role that does not exist.
+One discoverable skill definition for the two complementary UX/UI lenses, without creating duplicate agent workflows or overlapping the existing customer-journey and service-design specialists.
 
 ## Evidence
 ### FACT
-- Before v1.2 the hub contained 9 SKILL.md definitions (2 advisors + 7 specialists).
-- `council/DECISION-PROTOCOL.md` (step 7) assigned synthesis to "CEO Copilot", which had no skill file.
-- UX Designer and UI Designer are listed as council roles but have no skill file.
+- The v1.2 hub had 9 established skill definitions plus a proposed CEO Copilot.
+- UX Designer and UI Designer were already listed as council roles but had no skill files.
+- The owner explicitly approved adding UX/UI capability on 2026-11-11, with UX responsible for user journeys and usability, and UI responsible for interfaces, design systems, responsive design, Arabic RTL and English LTR.
+- The owner asked on 2026-12-06 to execute the unified Design Skill proposal.
+
 ### ASSUMPTION
-- The earlier "ten agents" count may have meant the 9 skills plus CEO Copilot (not verified).
+- One combined skill with distinct UX and UI lenses is the lowest-duplication implementation of the two approved responsibilities.
+
 ### UNKNOWN
-- Whether the owner wants UX/UI as separate skills.
+- Runtime installation target and the final evaluation score; neither is inferred from a repository commit.
 
-## Options
-1. 10 skills: add `ceo-copilot` (drafted in v1.2); keep UX/UI as paper roles for now.
-2. 12 skills: also create `ux-designer` and `ui-designer`.
-3. 9 skills: remove CEO Copilot and UX/UI from the roster.
+## Implemented decision
+Create one `ux-ui-design-agent` skill with two explicit workstreams:
+1. UX Designer: task flows, information architecture, friction, interaction states and usability validation.
+2. UI Designer: visual hierarchy, design system, components, responsive behavior and RTL/LTR.
 
-## Recommendation
-Option 1: the protocol already depends on CEO Copilot; defer UX/UI until a product needs them. Confidence: Medium.
+Keep customer journey research, service blueprints and product-growth strategy in their existing specialist skills. Do not create parallel UX and UI agent processes.
 
 ## CEO decision
-PENDING — no execution until explicit approval.
+**APPROVED** — implementation on a separate GitHub branch only. Runtime installation, project code edits, publishing, paid tools and external communications remain outside this approval and require separate approval.
