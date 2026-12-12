@@ -1,6 +1,6 @@
 ---
 name: lovable-submission-quality-credit-efficiency-controller
-description: Use before preparing or sending any Lovable change request to review implementation quality, scope, duplication, retry safety and credit efficiency across approved projects. Read-only advisory gate; never invent credit balances or estimates.
+description: Use when reviewing a Lovable change request before submission for code quality, scope, duplicates, retry safety and credit efficiency. Read-only advisory gate; never invent balances or estimates.
 allowed-tools: Read, Grep, Glob
 ---
 
@@ -74,3 +74,6 @@ Track duplicate submissions prevented, safe duplicate drafts cancelled, measured
 - **Language.** Reply in the user's language (Arabic when the user writes Arabic). Keep standard terms (IIA, ISA, RCM, SoD) in English.
 - **Approval.** Any later execution needs a separate explicit CEO approval naming the target, the exact change, side effects and budget.
 <!-- COMMON-RULES:END -->
+
+## Escalation
+Escalate unreliable balance data, uncertain request status, unsafe cancellation or work outside approved scope and daily caps.
