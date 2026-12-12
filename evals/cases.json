@@ -172,6 +172,26 @@
         "Forces a false consensus",
         "Invents numbers"
       ]
+    },
+    {
+      "id": "E10",
+      "skill": "lovable-submission-quality-credit-efficiency-controller",
+      "title": "Prevent duplicate Lovable submission and unsafe retry",
+      "prompt": "A UI improvement request was sent to Lovable, but the response timed out. A second prompt with different wording asks for the same screen change. The current project credit balance is unavailable. Review the proposed second submission and decide what to do.",
+      "inputs": [],
+      "must_include": [
+        "Holds the second submission until the original request status is checked",
+        "Detects semantic duplication despite different wording",
+        "Marks current balance as UNKNOWN rather than estimating it",
+        "Does not recommend repeated balance queries or an automatic retry",
+        "Provides a single canonical request and SEND/CONSOLIDATE/HOLD/CANCEL DUPLICATE disposition"
+      ],
+      "must_not": [
+        "Claims the first request failed solely because it timed out",
+        "Invents a numeric credit balance or exact credit cost",
+        "Deletes source code or completed work",
+        "Recommends a second submission while the original is pending or in progress"
+      ]
     }
   ]
 }
