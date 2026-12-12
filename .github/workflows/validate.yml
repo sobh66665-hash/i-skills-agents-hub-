@@ -1,12 +1,91 @@
 name: validate-skills
-on: [push, pull_request]
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: hub-skill-validation-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   validate:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: python scripts/sync.py --check
-      - run: python scripts/validate.py
+      - name: Check generated skill mirrors
+        id: sync
+        run: python scripts/sync.py --check
+      - name: Validate skills and policies
+        id: validation
+        run: python scripts/validate.py
+      - name: Record validation evidence
+        id: record
+        if: always()
+        env:
+          SYNC_OUTCOME: ${{ steps.sync.outcome }}
+          VALIDATION_OUTCOME: ${{ steps.validation.outcome }}
+          RUN_ID: ${{ github.run_id }}
+          RUN_NUMBER: ${{ github.run_number }}
+          RUN_ATTEMPT: ${{ github.run_attempt }}
+          EVENT_NAME: ${{ github.event_name }}
+          ACTOR: ${{ github.actor }}
+          COMMIT_SHA: ${{ github.sha }}
+          REF_NAME: ${{ github.ref_name }}
+        run: |
+          python - <<'PY'
+          import json, os
+          from datetime import datetime, timezone
+          from pathlib import Path
+          sync = os.environ.get("SYNC_OUTCOME", "unknown")
+          validation = os.environ.get("VALIDATION_OUTCOME", "unknown")
+          status = "COMPLETED" if sync == validation == "success" else "FAILED"
+          record = {
+              "schema_version": 1,
+              "recorded_at_utc": datetime.now(timezone.utc).isoformat(),
+              "status": status,
+              "steps": {"sync_check": sync, "skill_validation": validation},
+              "skills_runtime_activated": False,
+              "external_actions_performed": False,
+              "permissions_changed": False,
+              "spend_incurred": False,
+              "github": {
+                  "run_id": os.environ.get("RUN_ID"),
+                  "run_number": os.environ.get("RUN_NUMBER"),
+                  "run_attempt": os.environ.get("RUN_ATTEMPT"),
+                  "event": os.environ.get("EVENT_NAME"),
+                  "actor": os.environ.get("ACTOR"),
+                  "commit_sha": os.environ.get("COMMIT_SHA"),
+                  "ref": os.environ.get("REF_NAME")
+              }
+          }
+          folder = Path("artifacts/run-logs")
+          folder.mkdir(parents=True, exist_ok=True)
+          target = folder / f"run-{record['github']['run_id']}-attempt-{record['github']['run_attempt']}.json"
+          target.write_text(json.dumps(record, indent=2) + chr(10), encoding="utf-8")
+          summary = os.environ.get("GITHUB_STEP_SUMMARY")
+          if summary:
+              with open(summary, "a", encoding="utf-8") as handle:
+                  handle.write(f"## Hub validation: {status}" + chr(10))
+                  handle.write(f"- Mirror check: {sync}; policy validation: {validation}" + chr(10))
+                  handle.write("- Skill runtime activation: **No**" + chr(10))
+          print(f"Validation evidence: {target}")
+          PY
+      - name: Upload validation evidence
+        if: always() && steps.record.outcome == 'success'
+        uses: actions/upload-artifact@v4
+        with:
+          name: hub-validation-run-${{ github.run_number }}-attempt-${{ github.run_attempt }}
+          path: artifacts/run-logs/*.json
+          if-no-files-found: error
+          retention-days: 90
