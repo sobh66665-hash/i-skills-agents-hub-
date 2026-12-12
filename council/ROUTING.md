@@ -2,7 +2,7 @@
 
 | Work type | Lead | Challenge / support |
 |---|---|---|
-| Investment, spend, unit economics | capital-allocation-advisor | customer-growth-advisor, risk-controls-agent |
+| Lovable code/prompt pre-send review, duplicate prevention and credit efficiency | lovable-submission-quality-credit-efficiency-controller | engineering, QA, capital-allocation-advisor, product-interface-visual-design-reviewer |\n| Investment, spend, unit economics | capital-allocation-advisor | customer-growth-advisor, risk-controls-agent |
 | Product strategy, growth, retention | customer-growth-advisor | customer-journey-research-agent, capital-allocation-advisor |
 | Customer journey and research plan | customer-journey-research-agent | service-design-agent |
 | End-to-end service and handoffs | service-design-agent | customer-journey-research-agent |
