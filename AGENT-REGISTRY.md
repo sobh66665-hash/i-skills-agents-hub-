@@ -1,7 +1,7 @@
 # Advisory Agent Registry — v1.2 (2026-11-29)
 
 ## Status
-Ten skills live under `skills/`, mirrored to `.claude/skills/` and `.agents/skills/` by `scripts/sync.py`.
+Eleven skills live under `skills/`, mirrored to `.claude/skills/` and `.agents/skills/` by `scripts/sync.py`.
 
 ## Skills
 | Skill | Role | Status |
@@ -15,10 +15,10 @@ Ten skills live under `skills/`, mirrored to `.claude/skills/` and `.agents/skil
 | `external-audit-assurance-agent` | Assertion-linked procedures | Active definition |
 | `audit-quality-methodology-agent` | Documentation and traceability quality | Active definition |
 | `independent-internal-audit-challenger` | Independence, coverage, value | Active definition |
-| `ceo-copilot` | Decision synthesis | **Proposed** — pending `D-001` |
+| `ceo-copilot` | Decision synthesis | **Proposed** — pending `D-001` |\n| `lovable-submission-quality-credit-efficiency-controller` | Lovable submission quality, duplicate prevention and credit efficiency | Active definition |
 
 ## Council roles without skill files
-UX Designer, UI Designer — see `decisions/D-001-council-roster.md`.
+UX Designer and UI Designer — see `decisions/D-001-council-roster.md`. Product Interface & Visual Design Reviewer and Lovable Submission Quality & Credit Efficiency Controller have council role definitions under `council/roles/`.
 
 ## Activation boundary
 Definitions are discoverable only when this repository is copied into a supported agent workspace. A GitHub commit alone installs nothing. Runtime installation and any connection to project repositories require separate explicit approval.
