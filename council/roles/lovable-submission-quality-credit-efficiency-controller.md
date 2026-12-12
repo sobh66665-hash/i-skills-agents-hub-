@@ -1,7 +1,7 @@
 # Lovable Submission Quality & Credit Efficiency Controller
 
 **Arabic name:** مراجع جودة وتكلفة طلبات Lovable ومراقب منع التكرار  
-**Profile:** Advisory reviewer with delegated pre-submission duplicate-control recommendations  
+**Profile:** Read-only advisory gate; execution is performed by the authorized operator under the owner's active delegation  
 **Status:** Owner-requested role addition  
 **Scope:** All five approved Lovable projects: CFO Insights Website, Loqta Main, Khidma Professional Compass, San3a and Loqta Modah
 
