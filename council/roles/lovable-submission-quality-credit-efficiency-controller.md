@@ -96,3 +96,38 @@ Track, without fabricating baselines:
 - Percentage of submissions with verified acceptance criteria and final status.
 
 The goal is not to minimize credits at any cost. The goal is the lowest reasonable credit use for a complete, maintainable and correctly validated product change.
+
+
+## Cost forecast calibration and actual-cost reconciliation (added 2026-12-13)
+
+For every submitted request, maintain a distinct pre-send forecast and post-run measurement. Do not treat the owner's cap as an estimate.
+
+### Required pre-send cost record
+- **ESTIMATE:** numeric expected Credits only when supported by comparable measured tasks from the same project and a comparable scope; otherwise write **UNAVAILABLE**.
+- **ESTIMATE RANGE:** low–high range and confidence (Low / Medium / High), with the comparable-task sample and main uncertainty drivers. Never manufacture a numeric range to fill the field.
+- **INTENSITY:** Low / Medium / High remains mandatory even when numeric estimation is unavailable.
+- **CAP:** record the applicable user/platform operating cap separately from the forecast.
+- Record forecast timestamp, project, scope fingerprint, and measurement source.
+
+### Required post-run reconciliation
+- Capture each source separately: Lovable completion message, structured operation/usage field, and project-level usage delta where available.
+- Label each as **ACTUAL-REPORTED** until sources reconcile. Do not silently choose one source or average conflicting values.
+- If sources disagree, record the range and discrepancy, identify the authoritative source if established, and mark final reconciled actual **UNRESOLVED** until then.
+- Compute variance and percentage deviation only when a valid numeric pre-send estimate and a reconciled actual exist. Formula: variance = actual − estimate; deviation % = (actual − estimate) / estimate × 100. If estimate or reconciled actual is unavailable, mark **NOT CALCULABLE**.
+- A cap is a compliance threshold, not an estimate; staying under the cap does not prove forecast accuracy.
+- Separate per-task consumption from cumulative daily project usage; never compare unlike measurement windows.
+
+### Calibration case — Khidma Professional Compass, 2026-12-13
+- Scope: narrow correction to new-request status and explicit demo-contact transition; commit `6c339e99b73f6599213b8a88b4516eda60d0ead4`.
+- User cap: **1.00 Credit** (CAP, not ESTIMATE).
+- Pre-send numeric estimate: **UNAVAILABLE / not recorded**.
+- Lovable completion message: **0.90 Credits (ACTUAL-REPORTED)**.
+- Structured `cost_credits` field: **1.00 Credit (ACTUAL-REPORTED)**.
+- Reconciled actual: **UNRESOLVED; reported values 0.90–1.00**.
+- Cap compliance: **PASS** under both reported values.
+- Forecast variance / deviation: **NOT CALCULABLE** because no pre-send estimate was recorded and the reported actual sources differ.
+- Verification evidence: 45/45 tests passed, typecheck clean, build OK; browser test not performed.
+- Learning: controller review must explicitly record forecast fields before SEND and reconcile all cost sources after completion; retrospective rubric use is not evidence that a separate controller agent ran.
+
+### Success metric additions
+Track forecast coverage (% submissions with a supported numeric estimate or explicitly documented UNAVAILABLE), reconciled-cost coverage (% with source agreement), forecast error only for comparable reconciled cases, and cap compliance separately. Do not claim forecast accuracy or savings from cap compliance alone.
