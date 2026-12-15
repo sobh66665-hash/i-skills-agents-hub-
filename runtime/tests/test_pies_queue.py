@@ -44,6 +44,10 @@ class QueueTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             q.enqueue(self.order(max_spend_usd=0.01))
 
+    def test_hub_validation_rejects_unrecognized_criteria(self):
+        with self.assertRaises(ValueError):
+            q.enqueue(self.order(acceptance_criteria=["do something else"]))
+
     def test_missing_idempotency_rejected(self):
         data = self.order()
         del data["idempotency_key"]
@@ -61,6 +65,17 @@ class QueueTests(unittest.TestCase):
         q.enqueue(self.order(risk_tier="AMBER"))
         result = q.process_one()
         self.assertEqual(result["status"], "BLOCKED")
+
+    def test_expired_claim_is_recovered_with_bounded_retry(self):
+        q.enqueue(self.order(task_type="portfolio_task"))
+        state = q.read_state()
+        state["work_orders"][0]["status"] = "CLAIMED"
+        state["work_orders"][0]["claimed_at"] = "2020-01-01T00:00:00+00:00"
+        state["work_orders"][0]["attempts"] = 1
+        q.write_state(state)
+        result = q.process_one()
+        self.assertEqual(result["status"], "BLOCKED")
+        self.assertEqual(q.read_state()["work_orders"][0]["attempts"], 2)
 
     def test_empty_queue_is_idle(self):
         self.assertEqual(q.process_one()["status"], "IDLE")
