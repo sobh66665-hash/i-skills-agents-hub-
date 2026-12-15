@@ -15,13 +15,14 @@ import subprocess
 import sys
 import tempfile
 import uuid
-from datetime import datetime, timezone
+from datetime import datetime, timezone, timedelta
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 STATE = ROOT / "queue" / "state.json"
 LOCK = ROOT / "queue" / ".queue.lock"
 MAX_ATTEMPTS = 3
+LEASE_TIMEOUT_MINUTES = 10
 ALLOWED_TASKS = {"hub_validation"}
 
 
@@ -80,6 +81,8 @@ def enqueue(order: dict) -> str:
         raise ValueError("acceptance_criteria must be a non-empty list")
     if order.get("max_spend_usd", 0) != 0:
         raise ValueError("This runtime accepts USD 0 spend only")
+    if order["task_type"] == "hub_validation" and order["acceptance_criteria"] != ["sync and skill validation pass"]:
+        raise ValueError("hub_validation requires the exact supported acceptance criterion")
     idem = order.get("idempotency_key")
     if not idem or not isinstance(idem, str):
         raise ValueError("A caller-supplied idempotency_key is required")
@@ -129,11 +132,36 @@ def run_hub_validation() -> dict:
     return {"ok": True, "checks": results}
 
 
+def recover_stale_claims(data: dict) -> None:
+    cutoff = datetime.now(timezone.utc) - timedelta(minutes=LEASE_TIMEOUT_MINUTES)
+    for item in data["work_orders"]:
+        if item["status"] != "CLAIMED":
+            continue
+        try:
+            claimed = datetime.fromisoformat(item["claimed_at"])
+        except (KeyError, ValueError):
+            item["status"] = "FAILED"
+            item["result"] = "Invalid or missing claim lease timestamp; manual review required."
+            item["updated_at"] = now()
+            continue
+        if claimed < cutoff:
+            if item["attempts"] < MAX_ATTEMPTS:
+                item["status"] = "PENDING"
+                item["result"] = "Recovered expired worker lease; safe bounded retry queued."
+            else:
+                item["status"] = "FAILED"
+                item["result"] = "Worker lease expired after maximum attempts; manual review required."
+            item["updated_at"] = now()
+            item.pop("claimed_at", None)
+
+
 def process_one() -> dict:
     with QueueLock():
         data = read_state()
+        recover_stale_claims(data)
         order = next((x for x in data["work_orders"] if x["status"] == "PENDING"), None)
         if order is None:
+            write_state(data)
             return {"status": "IDLE", "message": "No pending work orders"}
         order["status"] = "CLAIMED"
         order["attempts"] += 1
