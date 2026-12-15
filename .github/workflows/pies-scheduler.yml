@@ -1,0 +1,43 @@
+name: pies-queue-scheduler
+
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: pies-queue-main
+  cancel-in-progress: false
+
+jobs:
+  queue-worker:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run one bounded queue item
+        id: worker
+        run: python runtime/pies_queue.py run-once
+      - name: Persist queue state
+        if: always()
+        run: |
+          if git diff --quiet -- queue/state.json; then
+            echo "No queue state change."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add queue/state.json
+          git commit -m "chore(queue): persist work-order state [skip ci]"
+          git push origin HEAD:main
