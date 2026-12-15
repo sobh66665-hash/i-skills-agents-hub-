@@ -3,7 +3,10 @@
 - Work order ID / project:
 - Dispatcher / executor / independent reviewer:
 - Final status:
-- Acceptance matrix (criterion / PASS-FAIL-NOT TESTED / evidence):
+- Acceptance matrix:
+  - Criterion:
+  - Result: PASS / FAIL / NOT TESTED
+  - Evidence reference:
 - Artifact and test references:
 - Estimated cost / actual cost / variance:
 - Retries / duration:
