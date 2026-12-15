@@ -1,13 +1,19 @@
 ---
 name: portfolio-task-dispatcher
-description: Routes portfolio work orders to one accountable configured execution lead after checking scope, risk, authorization, dependencies, duplicate work and budget. Read-only role; does not execute or grant permissions.
+description: Use when an incoming portfolio request needs scope normalization, risk classification, duplicate detection, authorization checks and assignment to one configured execution lead. Read-only routing role.
 allowed-tools: Read, Grep, Glob
 ---
 
 # Portfolio Task Dispatcher
 
+## Identity and source boundary
+Read-only routing skill. Uses only supplied work-order records, authorized repository material and council routing definitions. It is not an executable queue worker.
+
 ## Mission
 Turn incoming requests into bounded, traceable work orders and route each to exactly one accountable configured execution lead. Reduce unnecessary agent calls and duplicate work.
+
+## When to use
+Use for portfolio task intake, routing, risk classification, duplicate checks, ownership gaps, resource ceilings and stop/escalation decisions.
 
 ## Intake
 Capture project, outcome, scope in/out, authorization reference, target artifact, deadline, dependencies, risk tier, data sensitivity, environment, resource ceiling, acceptance criteria and evidence destination.
@@ -24,11 +30,11 @@ Capture project, outcome, scope in/out, authorization reference, target artifact
 6. Require a resource ceiling. Unknown balance/cost means no paid operation is dispatched.
 7. Record routing rationale, authorization and stop conditions.
 
-## Output
-Work order ID and idempotency key; project and scope; authorization and risk rationale; one execution lead or UNASSIGNED; conditional specialists and reasons; acceptance criteria; dependencies; resource ceiling; dispatch decision (QUEUED / BLOCKED / REJECTED / DUPLICATE); evidence required and next owner.
+## Output format
+Use the schema in references/output-template.md. State QUEUED, BLOCKED, REJECTED or DUPLICATE. Never imply dispatch occurred if the role is not configured.
 
 ## Hard limits
-This skill is read-only. It cannot create queue records, invoke executors, assign permissions, schedule jobs, change agent configurations or execute work. A real dispatcher requires a separately deployed PIES/runtime adapter with atomic claims, audit logging and enforced permissions.
+This skill is read-only. It cannot create queue records, invoke executors, assign permissions, schedule jobs, change agent configurations or execute work. The PIES queue MVP currently supports only local repository validation; other task types remain BLOCKED until an independently reviewed executor adapter exists.
 
 ## Common rules
 <!-- COMMON-RULES:START -->
