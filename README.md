@@ -13,6 +13,7 @@ Private hub of simulated advisory skills and role specifications for Claude Code
 | `decisions/` | Decision log |
 | `evals/` | Test cases and rubric |
 | `scripts/` | Sync and validation scripts |
+| `runtime/`, `queue/` | PIES queue runtime, work-order ledger and scheduler operations guide |
 
 ## Skills
 Advisors: `capital-allocation-advisor`, `customer-growth-advisor`.
@@ -31,6 +32,9 @@ Copy `.claude/skills/` or `.agents/skills/` into a supported workspace. A commit
 
 ## Operating boundary
 All Hub skills remain read-only, enforced by `allowed-tools: Read, Grep, Glob`. The Profile B execution-lead specification is separate and is not activated by installing an advisory skill. A real dispatcher, executor and outcome controller require a PIES/runtime adapter with enforced permissions, work-order storage, atomic claims, budget gates and audit evidence. The CEO retains final decision authority.
+
+## PIES queue runtime
+The MVP queue is implemented in `runtime/pies_queue.py` with a tracked work-order ledger in `queue/state.json` and a GitHub Actions scheduler in `.github/workflows/pies-scheduler.yml` (15-minute cadence). Only the built-in, non-destructive `hub_validation` task is executable. Other task types are blocked until a separately reviewed executor adapter and project-specific permissions exist. See `runtime/README.md`. The scheduler becomes active only after merge to `main` and Actions scheduling is enabled.
 
 ## Measuring quality
 See `evals/README.md`. Until cases have been run, skill quality remains unmeasured.
