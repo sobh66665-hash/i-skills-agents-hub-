@@ -1,5 +1,7 @@
 name: pies-queue-scheduler
 
+# Activation gate: merging this file does NOT start the scheduler. The owner must also set the
+# repository variable PIES_SCHEDULER_ENABLED=true (Settings > Secrets and variables > Actions > Variables).
 on:
   schedule:
     - cron: "*/15 * * * *"
@@ -14,7 +16,7 @@ concurrency:
 
 jobs:
   queue-worker:
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' && vars.PIES_SCHEDULER_ENABLED == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
@@ -26,9 +28,12 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Run one bounded queue item
+      - name: Execution Lead - run one bounded queue item
         id: worker
         run: python runtime/pies_queue.py run-once
+      - name: Outcome Controller - independently verify one executed item
+        id: controller
+        run: python runtime/pies_queue.py verify
       - name: Persist queue state
         if: always()
         run: |
