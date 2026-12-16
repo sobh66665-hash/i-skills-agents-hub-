@@ -80,6 +80,38 @@ class QueueTests(unittest.TestCase):
     def test_empty_queue_is_idle(self):
         self.assertEqual(q.process_one()["status"], "IDLE")
 
+    def test_verify_accepts_empty_idle_queue(self):
+        self.assertEqual(q.verify_result("", "IDLE")["status"], "VERIFIED_IDLE")
+
+    def test_verify_rejects_idle_when_pending_work_remains(self):
+        q.enqueue(self.order())
+        with self.assertRaises(ValueError):
+            q.verify_result("", "IDLE")
+
+    def test_verify_requires_durable_success_evidence(self):
+        order_id = q.enqueue(self.order())
+        state = q.read_state()
+        state["work_orders"][0]["status"] = "COMPLETED"
+        state["work_orders"][0]["evidence"] = [
+            {"command": ["scripts/sync.py", "--check"], "returncode": 0},
+            {"command": ["scripts/validate.py"], "returncode": 0},
+        ]
+        q.write_state(state)
+        result = q.verify_result(order_id, "COMPLETED")
+        self.assertEqual(result["status"], "VERIFIED_COMPLETED")
+        self.assertEqual(result["checks"], 2)
+
+    def test_verify_rejects_missing_or_failed_evidence(self):
+        order_id = q.enqueue(self.order())
+        state = q.read_state()
+        state["work_orders"][0]["status"] = "COMPLETED"
+        state["work_orders"][0]["evidence"] = [
+            {"command": ["scripts/sync.py", "--check"], "returncode": 0}
+        ]
+        q.write_state(state)
+        with self.assertRaises(ValueError):
+            q.verify_result(order_id, "COMPLETED")
+
 
 if __name__ == "__main__":
     unittest.main()
