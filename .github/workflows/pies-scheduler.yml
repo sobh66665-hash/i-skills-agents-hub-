@@ -41,8 +41,8 @@ jobs:
         id: controller
         run: >-
           python runtime/pies_queue.py verify
-          --id "\${{ steps.worker.outputs.id }}"
-          --status "\${{ steps.worker.outputs.status }}"
+          --id "${{ steps.worker.outputs.id }}"
+          --status "${{ steps.worker.outputs.status }}"
       - name: Persist queue state
         if: always()
         run: |
