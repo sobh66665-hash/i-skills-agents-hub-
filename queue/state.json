@@ -2,23 +2,41 @@
   "schema_version": 1,
   "work_orders": [
     {
-      "id": "automation-smoke-20261216",
-      "idempotency_key": "automation-smoke-20261216",
-      "project": "i-skills-agents-hub",
-      "task_type": "hub_validation",
-      "title": "End-to-end queue worker verification",
-      "risk_tier": "GREEN",
-      "authorization_ref": "user-approved-bounded-automation-test-2026-12-16",
       "acceptance_criteria": [
         "sync and skill validation pass"
       ],
-      "max_spend_usd": 0,
-      "status": "PENDING",
-      "attempts": 0,
+      "attempts": 1,
+      "authorization_ref": "user-approved-bounded-automation-test-2026-12-16",
       "created_at": "2026-12-16T12:00:00+00:00",
-      "updated_at": "2026-12-16T12:00:00+00:00",
-      "evidence": [],
-      "result": null
+      "evidence": [
+        {
+          "command": [
+            "scripts/sync.py",
+            "--check"
+          ],
+          "returncode": 0,
+          "stderr": "",
+          "stdout": "OK: skills are in sync\n"
+        },
+        {
+          "command": [
+            "scripts/validate.py"
+          ],
+          "returncode": 0,
+          "stderr": "",
+          "stdout": "OK: 13 skills validated, eval cases validated\n"
+        }
+      ],
+      "id": "automation-smoke-20261216",
+      "idempotency_key": "automation-smoke-20261216",
+      "max_spend_usd": 0,
+      "project": "i-skills-agents-hub",
+      "result": "Built-in repository validation passed.",
+      "risk_tier": "GREEN",
+      "status": "COMPLETED",
+      "task_type": "hub_validation",
+      "title": "End-to-end queue worker verification",
+      "updated_at": "2026-12-16T12:03:45.055571+00:00"
     }
   ]
 }
