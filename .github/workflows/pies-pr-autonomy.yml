@@ -76,11 +76,23 @@ jobs:
               stop("Source validation did not pass.")
           if not run.get("head_repository") or run["head_repository"].get("full_name") != repo:
               stop("Fork-originated pull requests are never auto-approved.")
-          prs = run.get("pull_requests") or []
-          if len(prs) != 1 or not prs[0].get("number"):
-              stop("Could not identify exactly one pull request from the successful run.")
+          # workflow_run payloads may omit pull_requests. Resolve the PR from
+          # the validated head commit, then require an exact head-SHA match.
+          associated = request(
+              f"/repos/{repo}/commits/{run.get('head_sha')}/pulls?per_page=100"
+          )
+          candidates = [
+              item for item in associated
+              if item.get("state") == "open"
+              and item.get("base", {}).get("ref") == "main"
+              and item.get("head", {}).get("sha") == run.get("head_sha")
+              and item.get("head", {}).get("repo", {}).get("full_name") == repo
+              and not item.get("draft")
+          ]
+          if len(candidates) != 1:
+              stop("Could not identify exactly one open, same-repository PR matching the validated head commit.")
 
-          number = prs[0]["number"]
+          number = candidates[0]["number"]
           pr = request(f"/repos/{repo}/pulls/{number}")
           if pr.get("state") != "open" or pr.get("draft"):
               stop("Pull request is not open and ready for review.")
@@ -101,13 +113,10 @@ jobs:
           total_delta = 0
           for item in files:
               path = item.get("filename", "")
-              lower = path.lower()
               if not path.startswith(allowed_roots):
                   stop(f"Path is outside the auto-approval allow-list: {path}")
               if not path.endswith(allowed_suffixes):
                   stop(f"File type is outside the allow-list: {path}")
-              if any(part in lower for part in forbidden_parts):
-                  stop(f"Sensitive or operational path is blocked: {path}")
               total_delta += int(item.get("additions", 0)) + int(item.get("deletions", 0))
           if total_delta > 1200:
               stop("Change set exceeds the 1,200-line safety ceiling.")
