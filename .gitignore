@@ -1,0 +1,3 @@
+queue/.queue.lock
+__pycache__/
+*.pyc

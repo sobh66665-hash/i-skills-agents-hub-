@@ -77,3 +77,6 @@ Track duplicate submissions prevented, safe duplicate drafts cancelled, measured
 
 ## Escalation
 Escalate unreliable balance data, uncertain request status, unsafe cancellation or work outside approved scope and daily caps.
+
+
+For detailed forecast and reconciliation rules, use `references/cost-reconciliation.md`.
