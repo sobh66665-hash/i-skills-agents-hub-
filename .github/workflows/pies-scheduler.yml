@@ -3,6 +3,12 @@ name: pies-queue-scheduler
 # Activation gate: merging this file does NOT start the scheduler. The owner must also set the
 # repository variable PIES_SCHEDULER_ENABLED=true (Settings > Secrets and variables > Actions > Variables).
 on:
+  # A narrowly scoped push trigger provides an immediate, bounded smoke-test
+  # whenever this scheduler definition itself is changed on main.
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/pies-scheduler.yml"
   schedule:
     - cron: "*/15 * * * *"
   workflow_dispatch:
@@ -33,7 +39,10 @@ jobs:
         run: python runtime/pies_queue.py run-once
       - name: Outcome Controller - independently verify one executed item
         id: controller
-        run: python runtime/pies_queue.py verify
+        run: >-
+          python runtime/pies_queue.py verify
+          --id "${{ steps.worker.outputs.id }}"
+          --status "${{ steps.worker.outputs.status }}"
       - name: Persist queue state
         if: always()
         run: |

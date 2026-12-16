@@ -197,6 +197,45 @@ def process_one() -> dict:
     return {"id": order_id, **outcome}
 
 
+
+def verify_result(order_id: str, status: str) -> dict:
+    """Independently verify the worker outcome against durable queue state."""
+    if status not in {"IDLE", "COMPLETED"}:
+        raise ValueError(f"Worker outcome is not successful: {status}")
+    with QueueLock():
+        data = read_state()
+        claimed = [x["id"] for x in data["work_orders"] if x.get("status") == "CLAIMED"]
+        if claimed:
+            raise ValueError("A work order remains CLAIMED after worker execution: " + ", ".join(claimed))
+        if status == "IDLE":
+            if order_id:
+                raise ValueError("IDLE outcome must not include a work-order id")
+            pending = [x["id"] for x in data["work_orders"] if x.get("status") == "PENDING"]
+            if pending:
+                raise ValueError("Worker reported IDLE while pending work remains: " + ", ".join(pending))
+            return {"status": "VERIFIED_IDLE", "pending": 0}
+        if not order_id:
+            raise ValueError("COMPLETED outcome requires a work-order id")
+        matches = [x for x in data["work_orders"] if x.get("id") == order_id]
+        if len(matches) != 1:
+            raise ValueError("Expected exactly one matching work order")
+        item = matches[0]
+        if item.get("status") != "COMPLETED":
+            raise ValueError("Durable work-order status does not match COMPLETED")
+        if item.get("task_type") != "hub_validation":
+            raise ValueError("Only the built-in hub_validation task can be verified")
+        evidence = item.get("evidence", [])
+        expected = {
+            ("scripts/sync.py", "--check"),
+            ("scripts/validate.py",),
+        }
+        actual = {tuple(x.get("command", [])) for x in evidence}
+        if actual != expected or len(evidence) != 2:
+            raise ValueError("Validation evidence is missing or does not match the two approved checks")
+        if any(int(x.get("returncode", 1)) != 0 for x in evidence):
+            raise ValueError("One or more validation checks did not pass")
+        return {"status": "VERIFIED_COMPLETED", "id": order_id, "checks": len(evidence)}
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="command", required=True)
@@ -204,6 +243,9 @@ def main() -> int:
     sub.add_parser("list")
     add = sub.add_parser("enqueue")
     add.add_argument("json_file")
+    verify = sub.add_parser("verify")
+    verify.add_argument("--id", default="")
+    verify.add_argument("--status", required=True)
     args = parser.parse_args()
 
     if args.command == "enqueue":
@@ -214,7 +256,16 @@ def main() -> int:
         with QueueLock():
             print(json.dumps(read_state(), indent=2))
         return 0
-    print(json.dumps(process_one(), indent=2))
+    if args.command == "verify":
+        print(json.dumps(verify_result(args.id, args.status), indent=2))
+        return 0
+    result = process_one()
+    output = os.environ.get("GITHUB_OUTPUT")
+    if output:
+        with open(output, "a", encoding="utf-8") as handle:
+            handle.write(f"status={result.get('status', '')}\n")
+            handle.write(f"id={result.get('id', '')}\n")
+    print(json.dumps(result, indent=2))
     return 0
 
 
