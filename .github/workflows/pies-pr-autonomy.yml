@@ -94,34 +94,10 @@ jobs:
           files = request(f"/repos/{repo}/pulls/{number}/files?per_page=100")
           if not files or len(files) > 25:
               stop("Empty or oversized change set.")
-          allowed_roots = (
-              "skills/",
-              ".claude/skills/",
-              ".agents/skills/",
-              "policies/",
-              "docs/",
-              "runtime/",
-          )
-          allowed_suffixes = (".md", ".py", ".json", ".yml", ".yaml")
-          forbidden_parts = (
-              ".github/",
-              ".env",
-              "secret",
-              "credential",
-              "token",
-              "deploy",
-              "release",
-              "publish",
-              "production",
-              "migration",
-              "supabase/",
-              "terraform",
-              "docker",
-              "package-lock",
-              "requirements",
-              "pyproject.toml",
-              "setup.py",
-          )
+          # Autonomous merging is restricted to documentation-only Markdown.
+          # Skills, policies, runtime code, configuration, and workflows require review.
+          allowed_roots = ("docs/",)
+          allowed_suffixes = (".md",)
           total_delta = 0
           for item in files:
               path = item.get("filename", "")
