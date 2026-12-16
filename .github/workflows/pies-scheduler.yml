@@ -1,6 +1,7 @@
 name: pies-queue-scheduler
 
-# Activation gate: merging this file does NOT start the scheduler. The owner must also set the
+# Scheduled queue worker: runs every 15 minutes, offset from common quarter-hour boundaries.
+# Activation gate: the owner must also keep the repository variable PIES_SCHEDULER_ENABLED=true.
 # repository variable PIES_SCHEDULER_ENABLED=true (Settings > Secrets and variables > Actions > Variables).
 on:
   # A narrowly scoped push trigger provides an immediate, bounded smoke-test
@@ -10,7 +11,7 @@ on:
     paths:
       - ".github/workflows/pies-scheduler.yml"
   schedule:
-    - cron: "*/15 * * * *"
+    - cron: "7,22,37,52 * * * *"
   workflow_dispatch:
 
 permissions:
