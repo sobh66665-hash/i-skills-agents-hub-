@@ -1,0 +1,172 @@
+name: pies-pr-autonomy
+
+# Runs only after the read-only validation workflow has completed.
+# The decision job never checks out or executes pull-request code.
+on:
+  workflow_run:
+    workflows: ["validate-skills"]
+    types: [completed]
+
+permissions:
+  actions: read
+  checks: read
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: pies-pr-autonomy
+  cancel-in-progress: false
+
+jobs:
+  approve-and-merge:
+    if: >-
+      github.event.workflow_run.event == 'pull_request' &&
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.head_repository.full_name == github.repository &&
+      vars.PIES_SCHEDULER_ENABLED == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Apply deterministic safety policy, approve, and merge
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPOSITORY: ${{ github.repository }}
+          WORKFLOW_RUN: ${{ toJson(github.event.workflow_run) }}
+        run: |
+          python - <<'PY'
+          import json
+          import os
+          import sys
+          import urllib.error
+          import urllib.request
+
+          repo = os.environ["REPOSITORY"]
+          run = json.loads(os.environ["WORKFLOW_RUN"])
+          token = os.environ["GH_TOKEN"]
+          api = "https://api.github.com"
+
+          def request(path, method="GET", payload=None):
+              data = None if payload is None else json.dumps(payload).encode()
+              req = urllib.request.Request(
+                  api + path,
+                  data=data,
+                  method=method,
+                  headers={
+                      "Accept": "application/vnd.github+json",
+                      "Authorization": f"Bearer {token}",
+                      "X-GitHub-Api-Version": "2022-11-28",
+                      "Content-Type": "application/json",
+                  },
+              )
+              try:
+                  with urllib.request.urlopen(req, timeout=20) as response:
+                      body = response.read()
+                      return json.loads(body) if body else {}
+              except urllib.error.HTTPError as exc:
+                  detail = exc.read().decode("utf-8", "replace")[:1000]
+                  raise RuntimeError(f"GitHub API {method} {path}: {exc.code} {detail}")
+
+          def stop(reason):
+              print("PIES HOLD: " + reason)
+              sys.exit(0)
+
+          if run.get("name") != "validate-skills":
+              stop("Unexpected source workflow.")
+          if run.get("event") != "pull_request" or run.get("conclusion") != "success":
+              stop("Source validation did not pass.")
+          if not run.get("head_repository") or run["head_repository"].get("full_name") != repo:
+              stop("Fork-originated pull requests are never auto-approved.")
+          prs = run.get("pull_requests") or []
+          if len(prs) != 1 or not prs[0].get("number"):
+              stop("Could not identify exactly one pull request from the successful run.")
+
+          number = prs[0]["number"]
+          pr = request(f"/repos/{repo}/pulls/{number}")
+          if pr.get("state") != "open" or pr.get("draft"):
+              stop("Pull request is not open and ready for review.")
+          if pr.get("base", {}).get("ref") != "main":
+              stop("Only pull requests targeting main are eligible.")
+          if pr.get("head", {}).get("repo", {}).get("full_name") != repo:
+              stop("Head repository mismatch.")
+          if pr.get("head", {}).get("sha") != run.get("head_sha"):
+              stop("PR head changed after the validation run; waiting for fresh CI.")
+
+          files = request(f"/repos/{repo}/pulls/{number}/files?per_page=100")
+          if not files or len(files) > 25:
+              stop("Empty or oversized change set.")
+          allowed_roots = (
+              "skills/",
+              ".claude/skills/",
+              ".agents/skills/",
+              "policies/",
+              "docs/",
+              "runtime/",
+          )
+          allowed_suffixes = (".md", ".py", ".json", ".yml", ".yaml")
+          forbidden_parts = (
+              ".github/",
+              ".env",
+              "secret",
+              "credential",
+              "token",
+              "deploy",
+              "release",
+              "publish",
+              "production",
+              "migration",
+              "supabase/",
+              "terraform",
+              "docker",
+              "package-lock",
+              "requirements",
+              "pyproject.toml",
+              "setup.py",
+          )
+          total_delta = 0
+          for item in files:
+              path = item.get("filename", "")
+              lower = path.lower()
+              if not path.startswith(allowed_roots):
+                  stop(f"Path is outside the auto-approval allow-list: {path}")
+              if not path.endswith(allowed_suffixes):
+                  stop(f"File type is outside the allow-list: {path}")
+              if any(part in lower for part in forbidden_parts):
+                  stop(f"Sensitive or operational path is blocked: {path}")
+              total_delta += int(item.get("additions", 0)) + int(item.get("deletions", 0))
+          if total_delta > 1200:
+              stop("Change set exceeds the 1,200-line safety ceiling.")
+
+          # Fail closed if the repository gains an unreviewed workflow.
+          workflows = request(f"/repos/{repo}/actions/workflows?per_page=100").get("workflows", [])
+          known_workflows = {
+              ".github/workflows/validate.yml",
+              ".github/workflows/pies-scheduler.yml",
+              ".github/workflows/pies-pr-autonomy.yml",
+          }
+          current_paths = {w.get("path") for w in workflows if w.get("state") == "active"}
+          if current_paths != known_workflows:
+              stop("Active workflow inventory changed; manual review is required before auto-merge.")
+
+          # The workflow-run conclusion is the required CI evidence.
+          # Approval and merge are performed only after every gate above passes.
+          request(
+              f"/repos/{repo}/pulls/{number}/reviews",
+              method="POST",
+              payload={
+                  "event": "APPROVE",
+                  "body": "PIES automated approval: successful validate-skills run, same-repository PR, unchanged head, allow-listed low-risk paths, and all deterministic safety gates passed."
+              },
+          )
+          merged = request(
+              f"/repos/{repo}/pulls/{number}/merge",
+              method="PUT",
+              payload={
+                  "merge_method": "squash",
+                  "sha": pr["head"]["sha"],
+                  "commit_title": f"PIES auto-merge PR #{number}",
+              },
+          )
+          if not merged.get("merged"):
+              raise RuntimeError("Approval succeeded, but GitHub did not confirm the merge.")
+          print(f"PIES SUCCESS: PR #{number} approved and squash-merged at {merged.get('sha')}.")
+          PY
