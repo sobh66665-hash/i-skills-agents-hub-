@@ -31,9 +31,10 @@ class UsageLedger:
     def __init__(self, path: str):
         if not isinstance(path, str) or not path.strip():
             raise LedgerError("A persistent usage-ledger path is required.")
-        self.path = path if path == ":memory:" else str(Path(path).expanduser().resolve())
-        if self.path != ":memory:":
-            Path(self.path).parent.mkdir(parents=True, exist_ok=True)
+        if path == ":memory:":
+            raise LedgerError("An in-memory ledger is not persistent and cannot enforce a monthly cap.")
+        self.path = str(Path(path).expanduser().resolve())
+        Path(self.path).parent.mkdir(parents=True, exist_ok=True)
         try:
             with closing(self._connect()) as db:
                 db.execute("""
@@ -49,9 +50,8 @@ class UsageLedger:
                 db.execute(
                     "CREATE INDEX IF NOT EXISTS idx_usage_month ON usage_reservations(billing_month, status)"
                 )
-            if self.path != ":memory:":
-                os.chmod(self.path, 0o600)
-        except sqlite3.Error:
+            os.chmod(self.path, 0o600)
+        except (sqlite3.Error, OSError):
             raise LedgerError("Unable to initialize the usage ledger.") from None
 
     def _connect(self):
