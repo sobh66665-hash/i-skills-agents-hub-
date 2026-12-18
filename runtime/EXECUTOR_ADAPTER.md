@@ -18,10 +18,15 @@ A real request is refused unless all of the following are present:
 - `PIES_MONTHLY_BUDGET_USD` is a finite positive amount
 - `OPENAI_API_KEY` is present
 
-A conservative preflight estimate must fit both budgets. Output is capped at
-4096 tokens by this adapter. HTTP errors are sanitized; credentials, prompts,
-and response bodies are not written to logs. Returned usage and estimated
-actual token cost form a compact audit record.
+A conservative per-request preflight estimate must fit both configured
+amounts. Output is capped at 4096 tokens. HTTP errors are sanitized;
+credentials, prompts, and response bodies are not written to logs. Returned
+usage and estimated actual token cost form a compact audit record.
+
+**Known limitation:** `PIES_MONTHLY_BUDGET_USD` is currently checked against
+each request's estimate only. There is no cumulative, concurrency-safe monthly
+usage ledger yet. This is not sufficient to enforce a true monthly cap, so the
+paid adapter must remain disabled until that ledger is implemented and tested.
 
 ## Testing
 Run:
@@ -36,5 +41,6 @@ data is required.
 ## Not yet authorized
 Do not set the paid approval flag, add a credential, enable billing, or connect
 this adapter to the queue scheduler until the owner explicitly approves a
-specific budget and activation scope. Queue integration and independent
-end-to-end verification are separate follow-up work.
+specific budget and activation scope. A persistent usage ledger, queue
+integration, and independent end-to-end verification are separate follow-up
+work.
