@@ -32,6 +32,9 @@ Important limitations:
 - No API key, billing, real request, project connector, or external action is configured.
 - Do not set the paid approval flag or connect the adapter until durable storage, independent verification, and a specific owner-approved budget and activation scope are in place.
 
+## Supabase shared usage-ledger draft
+See `runtime/SUPABASE_USAGE_LEDGER.md` and the SQL migration/tests under `supabase/`. These files are an unconnected proposal only; no Supabase project, credentials, production schema, or paid execution is configured. The PostgreSQL ledger serializes monthly reservations on a locked aggregate row and exposes only narrowly scoped RPC functions to `service_role`.
+
 ## Safety / current activation
 The queue runtime still has no connected model executor, project connectors, or arbitrary agent execution. It cannot perform portfolio app changes. It is a real durable queue for the narrow built-in validation handler and a safe blocked-state ledger for other work types.
 
