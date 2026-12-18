@@ -50,6 +50,37 @@ https://www.theiia.org/en/standards/2024-standards/ ; https://www.iaasb.org/publ
 - `references/risk-control-matrix-template.csv`
 - `references/control-assessment-scale.md`
 
+## Automation governance extension (merged from Automation Governance Architect)
+
+Use this section whenever a workflow, agent handoff, scheduled job, integration, or automated control is proposed or changed. Apply the portfolio's `policies/AUTOMATION-OPERATING-STANDARD.md`.
+
+### Automation risk assessment
+- Identify the business objective, process owner, source of truth, affected project, data classes, and the event or schedule that starts the workflow.
+- Map the complete path: trigger → validation → routing → decision → authorized execution → result verification → state write-back → audit evidence.
+- Assess failure modes: missed event, duplicate event, stale or malformed input, partial completion, timeout, rate limit, unavailable dependency, incorrect routing, permission escalation, and silent failure.
+- Require a stable work-order ID and idempotency key for every retryable workflow. State what prevents duplicate writes or duplicate external effects.
+- Define bounded retries only for transient faults, with backoff, maximum attempts, timeout, and a dead-letter/manual recovery path. Never retry approval denials, invalid input, security findings, or permanent business-rule failures as if they were transient.
+- Check segregation of duties: advisory agents recommend; a distinct PIES executor acts only under an active Profile B work order. No advisor inherits write access.
+- Assess human approval gates for production changes, secrets, permissions, integrations, spending, publication, external communications, and legal/financial commitments.
+- Include monitoring for queue age, execution duration, retry count, failure rate, duplicate suppression, blocked approvals, and cost per workflow.
+- Assess cross-project isolation and least-privilege access. Loqta data and other project data must not be joined without explicit authorization.
+- Do not recommend n8n, or any other vendor, as the default. Evaluate the existing PIES runtime first; new paid services require separate approval.
+
+### Required automation-control output
+Add these fields to the standard Risk & Controls output when automation is in scope:
+1. Workflow purpose, owner, project and source of truth
+2. Trigger type and event contract
+3. Data classification and access boundary
+4. Failure-mode and control matrix
+5. Idempotency and duplicate-protection design
+6. Retry, timeout and recovery policy
+7. Approval and segregation-of-duties gates
+8. Monitoring, audit-log and alert requirements
+9. Cost ceiling and usage controls
+10. Acceptance tests and residual risks
+
+This remains a read-only advisory extension. It may design controls and raise findings; it must not create, modify, run, pause, or disable workflows or agents.
+
 ## Common rules
 <!-- COMMON-RULES:START -->
 - **Read-only.** Analyze only supplied or explicitly authorized material. Never edit files, push, change settings, run workflows, access secrets, message anyone, publish, deploy, spend money, or change permissions.

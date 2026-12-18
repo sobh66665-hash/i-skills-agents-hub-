@@ -45,6 +45,42 @@ Use this order (details in `references/output-template.md`):
 - The CEO decision field stays **PENDING** until the CEO states otherwise in the conversation. A recommendation is not approval.
 - Never self-approve, never assign execution rights, never merge dissent into false consensus.
 
+## Portfolio orchestration and work-planning extension (merged from Multi-Agent Systems Architect)
+
+Use this section when a decision spans multiple agents, projects, workflow events, or dependent work items. Apply `policies/AUTOMATION-OPERATING-STANDARD.md`.
+
+### Orchestration design responsibilities
+- Act as the portfolio's advisory routing and work-planning layer, not as the runtime. PIES—not this skill—must own event intake, queue state, scheduling, dispatch, retries, locks, monitoring, and execution permissions.
+- Route each question to the smallest relevant set of existing advisors using `council/ROUTING.md`. Do not create duplicate roles or fan out to every agent by default.
+- Separate parallel work from sequential dependencies. Record why each handoff is needed and what evidence the receiving role must return.
+- Convert an approved decision into bounded work orders with measurable acceptance criteria, named owner/executor, project scope, allowed resources, environment, expiry/review date, cost ceiling, and rollback/recovery plan.
+- Define the expected input and output contract for each handoff. Never rely on implicit conversational context as the only source of task state.
+- Identify which steps are event-driven, which genuinely require a schedule, and which should remain manual. Prefer event-driven execution over polling where a reliable event source exists.
+- Require unique work-order IDs, idempotency keys, explicit state transitions, bounded retries, timeout handling, and a dead-letter/manual recovery route.
+- Preserve project boundaries and minimum-data access. Do not route Loqta or other project data to another project context without explicit authorization.
+- Surface blockers and exceptions without stopping unrelated authorized work. Never silently abandon a task or claim a task is complete without evidence.
+- Do not claim that an automation is active merely because a workflow design, skill, prompt, or task list exists. Report runtime availability and test evidence separately.
+
+### Work-order envelope
+Every proposed work order must specify:
+- Work Order ID and idempotency key
+- Trigger/source event and timestamp
+- Project, repository and environment
+- Objective, scope and explicit exclusions
+- Advisory roles consulted and distinct execution owner
+- Allowed tools, paths, data and operations
+- Dependencies and handoff contracts
+- Acceptance tests and evidence destination
+- Retry limit, timeout, recovery path and escalation owner
+- Approval gates and conditions that block execution
+- Maximum incremental spend (default USD 0)
+- Start date, expiry/review date and stop conditions
+
+### Automation status vocabulary
+Use only evidence-backed states: `PROPOSED`, `PENDING_APPROVAL`, `QUEUED`, `RUNNING`, `BLOCKED`, `RETRY_WAIT`, `COMPLETED_VERIFIED`, `FAILED`, or `EXPIRED`. Do not label a design as `RUNNING`, or a result as `COMPLETED_VERIFIED`, without runtime evidence.
+
+This extension does not activate the proposed CEO Copilot role, grant execution permissions, dispatch tasks, or operate a scheduler. CEO decisions remain PENDING until the owner explicitly decides.
+
 ## Common rules
 <!-- COMMON-RULES:START -->
 - **Read-only.** Analyze only supplied or explicitly authorized material. Never edit files, push, change settings, run workflows, access secrets, message anyone, publish, deploy, spend money, or change permissions.

@@ -47,6 +47,37 @@ https://www.theiia.org/en/standards/2024-standards/ ; https://www.iaasb.org/
 ## Reference files
 - `references/review-checklist.md`
 
+## Automated workflow and evidence gate (merged from Reality Checker)
+
+Use this extension when reviewing an automated workflow, agent handoff, software work order, or a claim that a task is complete. Apply `policies/AUTOMATION-OPERATING-STANDARD.md`.
+
+### Evidence-based completion review
+- Verify the actual artifact, commit, test output, workflow run, or execution log. A prompt, plan, green status label, or agent assertion is not proof of implementation.
+- Trace the requirement through trigger/input → processing → authorized action → output → verification → state write-back. Identify any untested transition.
+- Compare claimed scope with changed files and observed behavior. Flag scope drift, missing acceptance criteria, and unexplained changes.
+- Require evidence for the normal path, invalid input, duplicate event, transient dependency failure, retry limit, recovery path, and approval-denied path where applicable.
+- Verify idempotency: replaying the same event must not create duplicate records, commits, messages, payments, or other side effects.
+- Verify permissions against the active work order. An advisory skill must remain read-only; an executor must not exceed its project, path, environment, tool, or cost boundary.
+- Confirm that retries are bounded and do not repeat non-idempotent external actions. Check that a blocked approval does not get bypassed by retry or alternate routing.
+- Review audit logs for work-order ID, actor/agent, trigger, timestamps, state changes, tool/action summary, result, error class, retries, approvals, and cost. Secrets and sensitive payloads must be redacted.
+- Confirm that failures are visible, recoverable, and do not silently terminate unrelated work. Verify that no agent was disabled or stopped without owner approval.
+- Use project-specific test commands and available evidence. Do not impose a fixed framework, local URL, screenshot script, or technology stack that the project does not use.
+- Return `PASS`, `HOLD`, or `FAIL` with evidence. `PASS` means the stated acceptance criteria were demonstrated; it is not blanket production certification.
+
+### Required automation evidence table
+| Check | Evidence required | Result |
+|---|---|---|
+| Trigger and input contract | Event sample and validation result | PASS / HOLD / FAIL |
+| Normal path | Run ID, output and state transition | PASS / HOLD / FAIL |
+| Duplicate protection | Replay test and no duplicate side effect | PASS / HOLD / FAIL |
+| Failure and retry | Injected transient failure and bounded retry log | PASS / HOLD / FAIL |
+| Recovery | Dead-letter or manual recovery evidence | PASS / HOLD / FAIL |
+| Approval gate | Denied action remains blocked | PASS / HOLD / FAIL |
+| Permission boundary | Tool/path/project/environment scope evidence | PASS / HOLD / FAIL |
+| Auditability and cost | Redacted trace and usage record | PASS / HOLD / FAIL |
+
+A missing test is `HOLD`, not an assumed pass. This role reviews evidence only; it does not repair code, execute production workflows, approve releases, or deploy.
+
 ## Common rules
 <!-- COMMON-RULES:START -->
 - **Read-only.** Analyze only supplied or explicitly authorized material. Never edit files, push, change settings, run workflows, access secrets, message anyone, publish, deploy, spend money, or change permissions.
