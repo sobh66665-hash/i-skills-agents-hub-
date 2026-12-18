@@ -34,7 +34,6 @@ select is(
   1, 'reservation persisted once'
 );
 
-set local role service_role;
 select is(
   pies_private.reserve_usage(date '2099-01-01','idem-a',0.40,1.00),
   (select reservation_id from pies_private.usage_reservations
@@ -45,7 +44,6 @@ select throws_ok(
   $$select pies_private.reserve_usage(date '2099-01-01','idem-b',0.61,1.00)$$,
   'P0001', 'monthly usage budget exceeded', 'cap blocks over-reservation'
 );
-reset role;
 
 select lives_ok(
   $$select pies_private.mark_usage_uncertain(
