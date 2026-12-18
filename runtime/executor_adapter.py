@@ -103,6 +103,10 @@ class OpenAIResponsesAdapter:
         ledger_path = os.getenv("PIES_USAGE_LEDGER_PATH")
         if not ledger_path:
             raise AdapterError("Paid execution blocked: persistent cumulative usage ledger is required.")
+        api_key = os.getenv("OPENAI_API_KEY")
+        if not api_key:
+            raise AdapterError("Paid execution blocked: OPENAI_API_KEY is not configured.")
+
         try:
             ledger = UsageLedger(ledger_path)
             reservation_id = ledger.reserve(
@@ -113,11 +117,6 @@ class OpenAIResponsesAdapter:
             raise AdapterError("Paid execution blocked: cumulative monthly budget would be exceeded.") from None
         except LedgerError:
             raise AdapterError("Paid execution blocked: usage ledger is unavailable or unsafe.") from None
-
-        api_key = os.getenv("OPENAI_API_KEY")
-        if not api_key:
-            ledger.mark_uncertain(reservation_id)
-            raise AdapterError("Paid execution blocked: OPENAI_API_KEY is not configured.")
 
         body = json.dumps({
             "model": MODEL_ID,
