@@ -2,7 +2,7 @@
 -- Run only in a disposable Supabase/PostgreSQL test database:
 --   supabase test db
 begin;
-select plan(13);
+select plan(14);
 
 select has_schema('pies_private', 'private ledger schema exists');
 select has_table('pies_private', 'monthly_usage', 'monthly totals table exists');
