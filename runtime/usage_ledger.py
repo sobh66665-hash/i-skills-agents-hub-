@@ -7,7 +7,9 @@ network attempt fails after reservation; this fails closed.
 from __future__ import annotations
 
 import math
+import os
 import sqlite3
+from contextlib import closing
 import uuid
 from datetime import datetime, timezone
 from pathlib import Path
@@ -29,11 +31,11 @@ class UsageLedger:
     def __init__(self, path: str):
         if not isinstance(path, str) or not path.strip():
             raise LedgerError("A persistent usage-ledger path is required.")
-        self.path = path
-        if path != ":memory:":
-            Path(path).expanduser().resolve().parent.mkdir(parents=True, exist_ok=True)
+        self.path = path if path == ":memory:" else str(Path(path).expanduser().resolve())
+        if self.path != ":memory:":
+            Path(self.path).parent.mkdir(parents=True, exist_ok=True)
         try:
-            with self._connect() as db:
+            with closing(self._connect()) as db:
                 db.execute("""
                     CREATE TABLE IF NOT EXISTS usage_reservations (
                         reservation_id TEXT PRIMARY KEY,
@@ -47,6 +49,8 @@ class UsageLedger:
                 db.execute(
                     "CREATE INDEX IF NOT EXISTS idx_usage_month ON usage_reservations(billing_month, status)"
                 )
+            if self.path != ":memory:":
+                os.chmod(self.path, 0o600)
         except sqlite3.Error:
             raise LedgerError("Unable to initialize the usage ledger.") from None
 
@@ -67,7 +71,7 @@ class UsageLedger:
         now = datetime.now(timezone.utc).isoformat()
         reservation_id = uuid.uuid4().hex
         try:
-            with self._connect() as db:
+            with closing(self._connect()) as db:
                 db.execute("BEGIN IMMEDIATE")
                 row = db.execute(
                     "SELECT COALESCE(SUM(amount_usd), 0) FROM usage_reservations WHERE billing_month = ?",
@@ -97,7 +101,7 @@ class UsageLedger:
             raise LedgerError("Actual usage cost must be a finite non-negative value.")
         now = datetime.now(timezone.utc).isoformat()
         try:
-            with self._connect() as db:
+            with closing(self._connect()) as db:
                 db.execute("BEGIN IMMEDIATE")
                 cur = db.execute(
                     """UPDATE usage_reservations
@@ -117,7 +121,7 @@ class UsageLedger:
     def mark_uncertain(self, reservation_id: str) -> None:
         now = datetime.now(timezone.utc).isoformat()
         try:
-            with self._connect() as db:
+            with closing(self._connect()) as db:
                 db.execute("BEGIN IMMEDIATE")
                 db.execute(
                     """UPDATE usage_reservations SET status = 'uncertain', updated_at = ?
