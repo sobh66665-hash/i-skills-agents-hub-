@@ -179,4 +179,10 @@ grant execute on function pies_private.reserve_usage(date,text,numeric,numeric) 
 grant execute on function pies_private.settle_usage(uuid,numeric,text) to service_role;
 grant execute on function pies_private.mark_usage_uncertain(uuid) to service_role;
 
+-- PostgreSQL grants EXECUTE to PUBLIC on newly created functions by default.
+-- Revoke after function creation; then grant only the server-side role.
+revoke all on function pies_private.reserve_usage(date,text,numeric,numeric) from public, anon, authenticated;
+revoke all on function pies_private.settle_usage(uuid,numeric,text) from public, anon, authenticated;
+revoke all on function pies_private.mark_usage_uncertain(uuid) from public, anon, authenticated;
+
 commit;
