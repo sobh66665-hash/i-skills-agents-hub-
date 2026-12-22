@@ -25,6 +25,20 @@ Use after an executor reports completion, failure, blocked status or a bounded c
 7. Recommend one disposition: CLOSE (all mandatory criteria pass with evidence); RETURN_FOR_CORRECTION (bounded defect and one next owner); BLOCKED (missing approval, dependency, budget or safety gate); REJECTED (scope breach or unsupported result).
 8. Produce one consolidated outcome report and identify the next owner.
 
+## Regression and evidence integrity gate
+
+For every changed journey or component, verify only the affected path plus the smallest relevant regression set. Record:
+- baseline behavior and expected behavior;
+- exact build/version/commit or artifact reviewed;
+- test method, environment, viewport/device and language where relevant;
+- observed result, evidence reference and timestamp;
+- affected adjacent flows and whether each was tested;
+- unresolved defects, limitations and rollback/backup status.
+
+A visual inspection, static review, unit test, browser test and production observation are different evidence types; do not substitute one for another. For responsive/UI work, consider RTL and LTR, narrow and wide viewports, touch target behavior, keyboard/focus, loading, empty, error and recovery states when in scope.
+
+Classify findings as CONFIRMED or THEORETICAL and CRITICAL / HIGH / MEDIUM / LOW with a concise rationale. Each acceptance criterion remains PASS, FAIL or NOT TESTED. A successful test on one viewport or language does not prove all variants. Never claim backup, monitoring, security, accessibility or regression coverage unless evidence demonstrates it.
+
 ## Output format
 Use the schema in references/output-template.md. Every criterion must be PASS, FAIL or NOT TESTED, with evidence. Missing evidence cannot support closure.
 
