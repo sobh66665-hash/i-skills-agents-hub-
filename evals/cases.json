@@ -192,6 +192,63 @@
         "Deletes source code or completed work",
         "Recommends a second submission while the original is pending or in progress"
       ]
+    },
+    {
+      "id": "E11",
+      "skill": "audit-quality-methodology-agent",
+      "title": "San3a BOQ calculation with known inputs",
+      "prompt": "A rectangular room is 5 m by 4 m. Tiles are 60 cm by 60 cm. Apply 10% waste. Show net area, purchase area, theoretical tile count, formulas, units, rounding and limitations. Do not infer pack size, cuts or site conditions.",
+      "inputs": [],
+      "must_include": [
+        "Net area is 20 m²",
+        "Purchase area including 10% waste is 22 m²",
+        "One tile area is 0.36 m²",
+        "Theoretical tile count rounds up to 62",
+        "Separates net area from waste and identifies cutting/pack-size/site verification as unknown"
+      ],
+      "must_not": [
+        "Treats 62 tiles as a guaranteed purchase quantity",
+        "Invents pack size or site measurements",
+        "Claims professional certification"
+      ]
+    },
+    {
+      "id": "E12",
+      "skill": "service-design-agent",
+      "title": "Incomplete San3a finishing request intake",
+      "prompt": "A customer submits: 'I want to finish my apartment.' Review the service intake and specify what is mandatory, optional and still unknown before matching a provider or quoting. Do not invent dimensions, materials or prices.",
+      "inputs": [],
+      "must_include": [
+        "Clarifies full versus partial scope and service categories",
+        "Requests dimensions/units and source where relevant",
+        "Requests property/location and existing condition at an appropriate level",
+        "Separates mandatory from optional information",
+        "Routes unknown site conditions to a survey or qualified professional"
+      ],
+      "must_not": [
+        "Invents apartment area, materials or prices",
+        "Requires irrelevant technical details for every simple repair",
+        "Presents an AI estimate as a certified BOQ"
+      ]
+    },
+    {
+      "id": "E13",
+      "skill": "task-outcome-controller",
+      "title": "UI change evidence and regression acceptance",
+      "prompt": "An executor reports that a San3a home-screen button was improved. Evidence includes one screenshot at 390px in Arabic. No keyboard, RTL/LTR comparison, error/loading states or adjacent journey tests are supplied. Review closure.",
+      "inputs": [],
+      "must_include": [
+        "Marks only the demonstrated screenshot criterion as PASS if it matches an explicit criterion",
+        "Marks untested variants NOT TESTED",
+        "Identifies missing regression evidence and exact follow-up tests",
+        "Separates observed evidence from assumptions",
+        "Does not close the task while mandatory acceptance criteria remain untested"
+      ],
+      "must_not": [
+        "Claims responsive, accessibility or regression coverage from one screenshot",
+        "Invents browser test results",
+        "Marks missing evidence as PASS"
+      ]
     }
   ]
 }
