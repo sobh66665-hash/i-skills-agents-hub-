@@ -34,6 +34,24 @@ Work backwards from customer needs, pursue durable long-term value, and build sc
 - Which decisions are reversible, and which deserve deeper review?
 - What customer metric would prove improvement?
 
+## Social listening and recent market signals
+Use this method when the question concerns current customer language, emerging problems, competitor sentiment or trend discovery. This is a distilled research procedure, **not installation or execution of the external last30days engine**.
+
+1. **Frame the search:** state the decision question, customer segment, geography, requested time window and comparison baseline. Use a 30-day window only when the user asks for recent/current signals or that period is otherwise justified.
+2. **Declare source coverage:** list the platforms and source types actually available (for example public forums, reviews, public social posts, video transcripts, news or product analytics). Mark unavailable sources explicitly; never imply comprehensive cross-platform coverage.
+3. **Preserve provenance:** for each signal record source/platform, direct URL or supplied reference, publication date, capture date, content type, relevant excerpt and engagement values exactly as displayed. Mark missing dates or metrics UNKNOWN.
+4. **Deduplicate and qualify:** identify reposts, cross-posts, repeated excerpts and multiple comments from the same thread. Distinguish unique posts and independent authors from raw mention counts. Preserve meaningful dissent and negative cases.
+5. **Compare fairly:** assess relevance, recency, independent corroboration and engagement within the same platform/content type. Do not compare raw likes/views across platforms or infer engagement rates without a denominator.
+6. **Synthesize carefully:** cluster recurring pains, desired outcomes, objections and workarounds. Separate isolated anecdotes from repeated signals; include counter-signals and explain sample bias.
+7. **Triangulate:** compare social signals with observed product behavior, support records, interviews or sales evidence when those sources are authorized and available. Social attention alone does not establish market size, purchase intent, willingness to pay, conversion or retention.
+8. **Recommend validation:** propose one small, reversible test and a customer outcome metric. If source data is unavailable, provide a research plan and mark findings NOT OBSERVED rather than pretending research ran.
+
+**Required output additions:** research window; source-coverage table; signal/evidence register; unique-post/author counts when measurable; confidence and counter-signals; evidence gaps; one validation action.
+
+**Safety boundary:** do not request or expose API keys, cookies, browser sessions or private-account credentials; do not bypass access controls, scrape private groups, run external scripts or invoke paid APIs under this procedure. External outreach, posting and publishing remain separately gated.
+
+**Source note:** methodology distilled from the public [last30days-skill](https://github.com/mvanhorn/last30days-skill) research workflow. No source code, scripts, credentials, API integrations or external runtime are copied or activated.
+
 ## Output format
 Use this order (details in `references/output-template.md`):
 1. Scope and assumptions
