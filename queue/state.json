@@ -42,19 +42,38 @@
       "acceptance_criteria": [
         "sync and skill validation pass"
       ],
-      "attempts": 0,
+      "attempts": 1,
       "authorization_ref": "user-approved-pies-runtime-hub-validation-2026-12-22",
       "created_at": "2026-12-22T17:50:00+00:00",
-      "evidence": [],
+      "evidence": [
+        {
+          "command": [
+            "scripts/sync.py",
+            "--check"
+          ],
+          "returncode": 0,
+          "stderr": "",
+          "stdout": "OK: skills are in sync\n"
+        },
+        {
+          "command": [
+            "scripts/validate.py"
+          ],
+          "returncode": 0,
+          "stderr": "",
+          "stdout": "OK: 13 skills validated, eval cases validated\n"
+        }
+      ],
       "id": "pies-hub-validation-smoke-20261222",
       "idempotency_key": "pies-hub-validation-smoke-20261222",
       "max_spend_usd": 0,
       "project": "i-skills-agents-hub",
-      "result": null,
+      "result": "Built-in repository validation passed.",
       "risk_tier": "GREEN",
-      "status": "PENDING",
+      "status": "COMPLETED",
       "task_type": "hub_validation",
-      "title": "Bounded PIES hub validation smoke test"
+      "title": "Bounded PIES hub validation smoke test",
+      "updated_at": "2026-12-22T21:05:49.562253+00:00"
     }
   ]
 }
