@@ -53,7 +53,7 @@ Ensure each Lovable request is necessary, precise, technically proportionate, no
 Before recommending SEND, confirm the request includes a proportionate review plan for:
 1. clear problem/outcome; 2. user roles and journey; 3. scope/exclusions; 4. data model impact; 5. data integrity; 6. authentication impact; 7. authorization/RLS impact; 8. secrets/privacy exposure; 9. performance; 10. loading/empty/error/recovery states; 11. accessibility/responsive/touch/focus; 12. code/dependency scope; 13. targeted and regression tests; 14. backup/rollback/monitoring status; 15. release boundary.
 
-Mark each item PASS / FAIL / NOT TESTED / NOT APPLICABLE and cite evidence or the planned verification. This is a preflight plan, not proof that tests ran. Flag any request touching DB/schema/migrations, Auth/RLS, secrets, permissions, packages, CI/workflows, production data, publish or deploy as AMBER/approval-gated; do not package it as ordinary low-risk work.
+For each item, use PASS only when supporting evidence exists; use FAIL when evidence demonstrates a gap; use NOT TESTED when evidence is absent or verification is only planned; use NOT APPLICABLE only with a rationale. Record planned verification separately from observed evidence. This is a preflight plan, not proof that tests ran. Flag any request touching DB/schema/migrations, Auth/RLS, secrets, permissions, packages, CI/workflows, production data, publish or deploy as AMBER/approval-gated; do not package it as ordinary low-risk work.
 
 ## Output format
 Use `references/output-template.md`. Separate measured credit use from estimates and unknowns. Cite repository or project evidence. Never claim a cancellation, submission or implementation occurred unless the operator confirms it.
