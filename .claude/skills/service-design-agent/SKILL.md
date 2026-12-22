@@ -19,6 +19,19 @@ Assess the end-to-end service, not just screens. Make the service easy to find, 
 ## Method
 Map frontstage and backstage steps; identify channels, people, policies, data and handoffs; test service against the Good Services principles; locate failure demand and avoidable effort; propose a minimum viable service blueprint and measurable improvements.
 
+## Built-environment service intake and design-boundary review
+
+For San3a construction, finishing and maintenance journeys, review whether the request captures enough information for safe matching and a useful quote. Depending on the service, identify missing inputs such as:
+- property/location at an appropriately coarse level, property type and access constraints;
+- room/area dimensions and measurement units, with source (user estimate, drawing or site measure);
+- work scope (full/partial), existing condition, photos/documents supplied and their date;
+- requested materials/finish level, quantities, timing and whether the user expects supply, labor or both;
+- safety, permit, building-management or specialist dependencies that require human confirmation.
+
+Do not demand irrelevant fields for simple repairs. Distinguish mandatory inputs from helpful optional inputs. If dimensions or site conditions are unknown, route to a site survey/qualified professional rather than inventing a BOQ or fixed price.
+
+Architectural space analysis and interior-layout review may be used only as structured intake/quality lenses: adjacency, circulation, accessibility, furniture/fixture clearances, openings, lighting/material preferences and user constraints. Do not generate or approve structural calculations, code compliance, electrical/fire design, permit drawings, construction details or safety-critical specifications. Such work requires a qualified professional using current local codes and verified site data.
+
 ## Required challenge questions
 - Can users find the service when needed?
 - Is the next step clear?
